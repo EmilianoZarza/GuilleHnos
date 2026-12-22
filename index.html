@@ -440,15 +440,24 @@
         </div>
 
         <div class="video-layout reveal">
-          <div class="video-frame">
-            <iframe
-              src="https://www.youtube.com/embed/CeboebL9lLM"
-              title="Video institucional Guille Hnos."
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen>
-            </iframe>
-          </div>
+          <a
+            href="https://www.youtube.com/channel/UCj4ipPs9YrTWxB9CjY6s-LA"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="video-preview"
+            aria-label="Ver canal de YouTube de Guille Hnos."
+          >
+            <img src="assets/packing-plant.jpg" alt="Vista previa del recorrido por la planta de Guille Hnos." />
+            <div class="video-preview__overlay">
+              <span class="video-preview__play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="8 5 19 12 8 19 8 5"></polygon>
+                </svg>
+              </span>
+              <span class="video-preview__label" data-i18n="videoCardTitle">Recorrido audiovisual · Canal oficial</span>
+              <span class="video-preview__sub" data-i18n="videoCardSub">El video original embebido en la web actual aparece bloqueado en YouTube. Abrí el canal oficial aquí.</span>
+            </div>
+          </a>
 
           <aside class="social-card">
             <div>
@@ -548,7 +557,7 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="input-name" data-i18n="formName">Nombre y empresa</label>
-                  <input type="text" id="input-name" name="name" class="form-control" required placeholder="Ej: Juan Pérez — Distribuidora Sur" />
+                  <input type="text" id="input-name" name="name" class="form-control" required placeholder="Ej: Juan Pérez — Empresa" />
                 </div>
                 <div class="form-group">
                   <label for="input-email" data-i18n="formEmail">Correo electrónico</label>

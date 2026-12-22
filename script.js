@@ -78,6 +78,8 @@
       videoEyebrow: 'Conocenos por dentro',
       videoTitle: 'Nuestra planta y el día a día en la quinta',
       videoLead: 'Recorré nuestras instalaciones en video y seguinos en redes para ver la evolución de cada campaña citrícola.',
+      videoCardTitle: 'Recorrido audiovisual · Canal oficial',
+      videoCardSub: 'El video original embebido en la web actual aparece bloqueado en YouTube. Abrí el canal oficial aquí.',
       igEyebrow: 'Comunidad en redes',
       igDesc: 'Compartimos la temporada desde adentro: cosecha, empaque, variedades frescas y el trabajo familiar en Villa del Rosario.',
       igBtn: 'Seguir en Instagram',
@@ -184,6 +186,8 @@
       videoEyebrow: 'Inside Guille Hnos.',
       videoTitle: 'Our packing plant and daily orchard work',
       videoLead: 'Take a look at our facilities on video and follow us on social media for updates throughout every harvest season.',
+      videoCardTitle: 'Video tour · Official channel',
+      videoCardSub: 'The original embedded video on the legacy site is blocked on YouTube. Visit the official channel here.',
       igEyebrow: 'Social community',
       igDesc: 'Behind the scenes of each season: harvesting, packing, fresh varieties, and family teamwork in Villa del Rosario.',
       igBtn: 'Follow on Instagram',
@@ -414,6 +418,9 @@
   const setLanguage = (lang) => {
     currentLang = translations[lang] ? lang : 'es';
     document.documentElement.lang = currentLang;
+    document.title = currentLang === 'en'
+      ? 'Guille Hnos. — Citrus Producers, Packers & Exporters | Entre Ríos'
+      : 'Guille Hnos. — Productores, Empacadores y Exportadores de Cítricos | Entre Ríos';
 
     const dict = translations[currentLang];
     document.querySelectorAll('[data-i18n]').forEach((el) => {
