@@ -727,14 +727,14 @@ h1, h2, h3, h4 {
 }
 
 .float-chip--top {
-  top: 10%;
-  right: -2%;
+  top: 2%;
+  right: -6%;
   animation: chipFloatA 6s ease-in-out infinite;
 }
 
 .float-chip--bottom {
-  bottom: 16%;
-  left: -4%;
+  bottom: 5%;
+  left: -14%;
   animation: chipFloatB 7s ease-in-out infinite;
 }
 
@@ -769,7 +769,7 @@ h1, h2, h3, h4 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: -8px;
+  margin-top: 8px;
   padding: 7px 14px;
   border-radius: var(--radius-pill);
   background: rgba(11, 29, 20, 0.56);
@@ -778,6 +778,12 @@ h1, h2, h3, h4 {
   font-size: 0.78rem;
   font-weight: 500;
   backdrop-filter: blur(8px);
+}
+
+.hero-3d-stage .drag-hint {
+  margin-top: 2px;
+  align-self: flex-end;
+  margin-right: 4%;
 }
 
 .drag-hint svg {
@@ -860,6 +866,7 @@ h1, h2, h3, h4 {
    ========================================================= */
 .section {
   padding: 96px 0;
+  scroll-margin-top: 96px;
 }
 
 .section--sand {
