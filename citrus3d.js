@@ -1,23 +1,24 @@
 import * as THREE from './vendor/three.module.min.js';
 
 const VARIETY_PRESETS = {
-  criolla: { color: '#F28B18', scaleXZ: 1.00, scaleY: 0.83, normal: 1.65, clearcoat: 0.36 },
-  murcott: { color: '#EC6E12', scaleXZ: 1.07, scaleY: 0.86, normal: 1.18, clearcoat: 0.56 },
-  nova:    { color: '#D94A12', scaleXZ: 1.04, scaleY: 0.91, normal: 1.30, clearcoat: 0.52 },
-  dancy:   { color: '#F37A14', scaleXZ: 0.99, scaleY: 0.76, normal: 1.42, clearcoat: 0.44 },
-  encore:  { color: '#F05C0E', scaleXZ: 1.08, scaleY: 0.80, normal: 1.12, clearcoat: 0.64 }
+  criolla: { color: '#F4810B', scaleXZ: 1.00, scaleY: 0.81, normal: 0.68, clearcoat: 0.24 },
+  murcott: { color: '#F06E08', scaleXZ: 1.06, scaleY: 0.83, normal: 0.46, clearcoat: 0.32 },
+  nova:    { color: '#DF4B08', scaleXZ: 1.03, scaleY: 0.88, normal: 0.52, clearcoat: 0.30 },
+  dancy:   { color: '#F6760A', scaleXZ: 0.99, scaleY: 0.75, normal: 0.58, clearcoat: 0.26 },
+  encore:  { color: '#EE5A08', scaleXZ: 1.07, scaleY: 0.79, normal: 0.42, clearcoat: 0.36 }
 };
 
-const FRUIT_RADIUS = 1.32;
+const FRUIT_RADIUS = 1.15;
 
-// Module-level texture caches so Hero and Variedades share high-res PBR maps cleanly
+// Module-level caches so Hero & Variedades reuse high-res procedural PBR maps
 let cachedMandarinMaps = null;
 let cachedLeafMaps = null;
+let cachedWholePeeledMaps = null;
 let cachedSegmentMaps = null;
 let cachedShadowTex = null;
 
 /**
- * Deterministic PRNG for consistent procedural botanical textures.
+ * Deterministic PRNG for consistent botanical textures across loads.
  */
 function createRng(seed = 4207) {
   let state = seed >>> 0;
@@ -28,15 +29,15 @@ function createRng(seed = 4207) {
 }
 
 /**
- * Bakes a procedural studio softbox environment map via PMREMGenerator so every
- * dimple, leaf vein, and juice vesicle catches realistic soft area reflections.
+ * Bakes a procedural studio softbox environment map via PMREMGenerator so the
+ * satin peel, glossy leaf, and juicy peeled segments catch soft natural light.
  */
 function createStudioEnvironment(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#16291e');
+  envScene.background = new THREE.Color('#182a1e');
 
   const disposables = [];
   const addSoftbox = (w, h, colorHex, intensity, pos, lookAt = [0, 0, 0]) => {
@@ -50,18 +51,18 @@ function createStudioEnvironment(renderer) {
     disposables.push(geo, mat);
   };
 
-  // Warm overhead-left key softbox
-  addSoftbox(7, 5, '#fff5e6', 3.2, [-4, 6, 5]);
-  // Soft front-right fill softbox
-  addSoftbox(8, 6, '#eef8f0', 1.35, [6, 2, 6]);
-  // Golden back-right rim strip
-  addSoftbox(4.5, 9, '#ffbb66', 2.4, [5, 4, -6]);
-  // Subtle warm top fill
-  addSoftbox(10, 10, '#fffaf0', 1.05, [0, 8, -1]);
+  // Soft studio overhead-left key box
+  addSoftbox(9, 7, '#fff7ec', 2.5, [-3.8, 6.2, 5.2]);
+  // Broad gentle front-right fill box
+  addSoftbox(10, 8, '#f0f8f2', 1.25, [6.2, 2.2, 6.0]);
+  // Warm golden back rim
+  addSoftbox(6, 9, '#ffbf6e', 1.9, [5.0, 4.0, -6.0]);
+  // Overhead diffused ceiling
+  addSoftbox(12, 12, '#fffbf2', 1.0, [0, 8.5, -1.0]);
   // Warm cream-apricot bounce floor
-  addSoftbox(16, 16, '#ffd2a8', 0.95, [0, -5, 0]);
+  addSoftbox(18, 18, '#ffd4ad', 1.05, [0, -5.0, 0]);
 
-  const envRT = pmrem.fromScene(envScene, 0.04);
+  const envRT = pmrem.fromScene(envScene, 0.055);
   disposables.forEach((d) => d.dispose());
   pmrem.dispose();
 
@@ -69,11 +70,9 @@ function createStudioEnvironment(renderer) {
 }
 
 /**
- * Generates synchronized 1024x512 equirectangular PBR maps for mandarin rind:
- * - heightfield combining radial shoulder creases, medium puffiness, and ~12,792 oil glands
- * - tangent-space normalTex (used for BOTH normalMap & clearcoatNormalMap)
- * - roughnessTex (waxy crowns vs. matte recessed pores)
- * - albedoTex (SRGBColorSpace: sun-kissed shoulder, warm belly, dark amber pore centers)
+ * Generates synchronized 1024x512 velvety-satin mandarin peel PBR maps:
+ * - Soft micro-dimples visible delicately inside the studio highlight (no dark speckles)
+ * - Warm golden-orange sunlit belly shading smoothly into deeper tangerine edges
  */
 function createMandarinPBRMaps() {
   if (cachedMandarinMaps) return cachedMandarinMaps;
@@ -85,47 +84,42 @@ function createMandarinPBRMaps() {
   const poreMask = new Float32Array(count);
   const rng = createRng(202607);
 
-  // Layer 1: Radial top-shoulder puckered creases (v near 0.74..0.96)
+  // Layer 1: Gentle radial top-shoulder creases
   const ribHarmonics = [
-    { f: 11, p: 0.4, a: 0.14 },
-    { f: 17, p: 1.9, a: 0.11 },
-    { f: 23, p: 3.1, a: 0.085 },
-    { f: 9,  p: 5.0, a: 0.10 }
+    { f: 11, p: 0.4, a: 0.065 },
+    { f: 17, p: 1.9, a: 0.050 },
+    { f: 9,  p: 5.0, a: 0.048 }
   ];
   for (let y = 0; y < H; y++) {
     const v = y / (H - 1);
-    // Smooth band near top shoulder, attenuated smoothly to 0 at v -> 1.0 pole
     let bandTop = 0;
-    if (v > 0.68 && v < 0.995) {
-      const t = (v - 0.68) / 0.315;
-      bandTop = Math.sin(t * Math.PI) * Math.pow(1 - t * 0.25, 0.7);
+    if (v > 0.72 && v < 0.992) {
+      const t = (v - 0.72) / 0.272;
+      bandTop = Math.sin(t * Math.PI) * Math.pow(1 - t * 0.2, 0.8);
     }
-    const bandBot = v < 0.20 ? Math.sin((v / 0.20) * Math.PI) * 0.32 : 0;
-    const band = bandTop + bandBot;
-    if (band <= 0.001) continue;
-
+    if (bandTop <= 0.001) continue;
     const row = y * W;
     for (let x = 0; x < W; x++) {
       const u = (x / W) * Math.PI * 2;
       let rib = 0;
       for (let k = 0; k < ribHarmonics.length; k++) {
         const h = ribHarmonics[k];
-        rib += Math.sin(u * h.f + h.p + v * 2.2) * h.a;
+        rib += Math.sin(u * h.f + h.p + v * 1.8) * h.a;
       }
-      height[row + x] += rib * band;
+      height[row + x] += rib * bandTop;
     }
   }
 
-  // Layer 2: ~1,300 medium soft Gaussian domes (cellular orange-peel puffiness)
-  for (let i = 0; i < 1300; i++) {
+  // Layer 2: Soft cellular orange-peel puffiness (reduced 50% for satin finish)
+  for (let i = 0; i < 1200; i++) {
     const cx = rng() * W;
     const cy = rng() * H;
     const v = cy / H;
     const sinPhi = Math.max(0.2, Math.sin(v * Math.PI));
-    const r = 7 + rng() * 8;
+    const r = 8 + rng() * 9;
     const rx = r / Math.max(0.45, Math.sqrt(sinPhi));
     const ry = r;
-    const amp = (rng() > 0.42 ? 1 : -0.7) * (0.08 + rng() * 0.14);
+    const amp = (rng() > 0.44 ? 1 : -0.7) * (0.038 + rng() * 0.065);
 
     const minY = Math.max(0, Math.floor(cy - ry));
     const maxY = Math.min(H - 1, Math.ceil(cy + ry));
@@ -139,39 +133,36 @@ function createMandarinPBRMaps() {
         const d2 = dx * dx + dy2;
         if (d2 >= 1) continue;
         const x = (Math.floor(cx) + ix + W * 4) % W;
-        height[row + x] += amp * Math.exp(-d2 * 3.1);
+        height[row + x] += amp * Math.exp(-d2 * 3.0);
       }
     }
   }
 
-  // Layer 3: Stratified jittered grid (156 x 82 = 12,792 oil-gland dimple pits)
+  // Layer 3: Stratified fine oil-gland micro-dimples
   const cols = 156;
   const rows = 82;
-  const cellW = W / cols;
   const cellH = H / rows;
 
   for (let gr = 0; gr < rows; gr++) {
     const vBase = (gr + 0.5) / rows;
     const sinPhi = Math.sin(vBase * Math.PI);
-    // Keep poles free of pinched stretching
     const poleAtten = THREE.MathUtils.smoothstep(sinPhi, 0.08, 0.34);
     if (poleAtten <= 0.01) continue;
 
-    // Fewer horizontal pits near poles to keep pore size physically uniform
     const rowCols = Math.max(18, Math.round(cols * Math.max(0.24, sinPhi)));
     const localCellW = W / rowCols;
 
     for (let gc = 0; gc < rowCols; gc++) {
       const cx = (gc + 0.15 + rng() * 0.7) * localCellW;
       const cy = (gr + 0.15 + rng() * 0.7) * cellH;
-      const baseR = 2.0 + rng() * 1.45;
+      const baseR = 1.9 + rng() * 1.2;
       const ry = baseR;
       const rx = baseR / Math.max(0.32, sinPhi);
-      const depth = (0.34 + rng() * 0.24) * poleAtten;
+      const depth = (0.18 + rng() * 0.12) * poleAtten;
 
-      const minY = Math.max(0, Math.floor(cy - ry * 1.55));
-      const maxY = Math.min(H - 1, Math.ceil(cy + ry * 1.55));
-      const spanX = Math.min(W >> 1, Math.ceil(rx * 1.55));
+      const minY = Math.max(0, Math.floor(cy - ry * 1.5));
+      const maxY = Math.min(H - 1, Math.ceil(cy + ry * 1.5));
+      const spanX = Math.min(W >> 1, Math.ceil(rx * 1.5));
 
       for (let y = minY; y <= maxY; y++) {
         const dy = (y - cy) / ry;
@@ -180,17 +171,16 @@ function createMandarinPBRMaps() {
         for (let ix = -spanX; ix <= spanX; ix++) {
           const dx = ix / rx;
           const d2 = dx * dx + dy2;
-          if (d2 >= 2.35) continue;
+          if (d2 >= 2.2) continue;
           const x = (Math.floor(cx) + ix + W * 4) % W;
           const idx = row + x;
 
-          // Deep pit core + subtle raised oil-gland collar rim
-          const pit = Math.exp(-d2 * 2.55);
-          const rim = d2 > 0.45 ? Math.exp(-Math.pow(Math.sqrt(d2) - 1.08, 2) * 5.2) * 0.24 : 0;
+          const pit = Math.exp(-d2 * 2.4);
+          const rim = d2 > 0.48 ? Math.exp(-Math.pow(Math.sqrt(d2) - 1.05, 2) * 5.0) * 0.18 : 0;
           height[idx] += (-pit + rim) * depth;
 
-          if (pit > 0.08) {
-            const pVal = Math.min(1, pit * poleAtten * 1.15);
+          if (pit > 0.10) {
+            const pVal = Math.min(1, pit * poleAtten);
             if (pVal > poreMask[idx]) poreMask[idx] = pVal;
           }
         }
@@ -198,12 +188,10 @@ function createMandarinPBRMaps() {
     }
   }
 
-  // Derive tangent-space normalTex, linear roughnessTex, and sRGB albedoTex
   const normalData = new Uint8Array(count * 4);
   const roughData = new Uint8Array(count * 4);
   const albedoData = new Uint8Array(count * 4);
-
-  const normalStrength = 3.4;
+  const normalStrength = 1.55;
 
   for (let y = 0; y < H; y++) {
     const v = y / (H - 1);
@@ -213,62 +201,53 @@ function createMandarinPBRMaps() {
     const rowPrev = yPrev * W;
     const rowNext = yNext * W;
 
-    // Macro latitude shading: sun-kissed golden upper shoulder, deeper tangerine belly
-    const shoulderLift = Math.exp(-Math.pow((v - 0.78) / 0.22, 2));
-    const bellyWarm = Math.exp(-Math.pow((v - 0.26) / 0.28, 2));
-    const poleFade = THREE.MathUtils.smoothstep(v, 0.0, 0.09) * THREE.MathUtils.smoothstep(1 - v, 0.0, 0.07);
+    // Warm golden sunlit middle belly shading smoothly toward deeper tangerine poles
+    const bellyGlow = Math.exp(-Math.pow((v - 0.56) / 0.30, 2));
+    const poleDeep = 1 - Math.sin(v * Math.PI);
 
     for (let x = 0; x < W; x++) {
       const idx = row + x;
       const xPrev = (x - 1 + W) % W;
       const xNext = (x + 1) % W;
 
-      // Central differences (height increases out from surface)
       const dhdx = (height[row + xNext] - height[row + xPrev]) * normalStrength;
       const dhdy = (height[rowNext + x] - height[rowPrev + x]) * normalStrength;
 
       let nx = -dhdx;
       let ny = -dhdy;
       let nz = 1.0;
-      const invLen = 1 / Math.hypot(nx, ny, nz);
-      nx *= invLen;
-      ny *= invLen;
-      nz *= invLen;
+      const inv = 1 / Math.hypot(nx, ny, nz);
 
       const o = idx * 4;
-      normalData[o]     = Math.round((nx * 0.5 + 0.5) * 255);
-      normalData[o + 1] = Math.round((ny * 0.5 + 0.5) * 255);
-      normalData[o + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      normalData[o]     = Math.round((nx * inv * 0.5 + 0.5) * 255);
+      normalData[o + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+      normalData[o + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
       normalData[o + 3] = 255;
 
-      // Roughness: waxy gloss (~0.22) on raised gland crowns vs matte (~0.58) in pore pits
+      // Velvety satin roughness (0.30 waxy crowns .. 0.46 micro-dimples)
       const pm = poreMask[idx];
-      const hLift = THREE.MathUtils.clamp(height[idx] * 0.65, -0.15, 0.15);
-      const roughVal = THREE.MathUtils.clamp(0.24 + pm * 0.34 - hLift * 0.25, 0.19, 0.62);
+      const roughVal = THREE.MathUtils.clamp(0.30 + pm * 0.16, 0.28, 0.48);
       const rByte = Math.round(roughVal * 255);
-      roughData[o]     = rByte;
+      roughData[o] = rByte;
       roughData[o + 1] = rByte;
       roughData[o + 2] = rByte;
       roughData[o + 3] = 255;
 
-      // Albedo (multiplied by variety material color, so stay bright neutral-warm)
-      // Raised crowns brighten golden; recessed pore pits deepen slightly reddish-amber
-      const mottle = Math.sin((x / W) * Math.PI * 10 + v * 7.2) * 0.025 + Math.cos((x / W) * Math.PI * 6 - v * 11.4) * 0.02;
-      let ar = 250 + shoulderLift * 5 - bellyWarm * 4 - pm * 44 + mottle * 120;
-      let ag = 236 + shoulderLift * 18 - bellyWarm * 22 - pm * 88 + mottle * 160;
-      let ab = 216 + shoulderLift * 14 - bellyWarm * 28 - pm * 96 + mottle * 100;
+      // Subtle warm orange pores (<5% shift — zero dark gritty dots)
+      const mottle = Math.sin((x / W) * Math.PI * 8 + v * 5.0) * 0.015;
+      let ar = 252 - pm * 10 - poleDeep * 10 + mottle * 90;
+      let ag = 238 + bellyGlow * 14 - pm * 18 - poleDeep * 34 + mottle * 110;
+      let ab = 214 + bellyGlow * 12 - pm * 18 - poleDeep * 26;
 
-      // Slight warm-olive calyx halo right inside top crater rim
-      const craterTint = v > 0.91 ? THREE.MathUtils.smoothstep(v, 0.91, 0.99) * 0.35 : 0;
-      ar = THREE.MathUtils.lerp(ar, 210, craterTint);
-      ag = THREE.MathUtils.lerp(ag, 198, craterTint);
-      ab = THREE.MathUtils.lerp(ab, 145, craterTint);
+      // Delicate warm-olive calyx halo right at top rim
+      const craterTint = v > 0.93 ? THREE.MathUtils.smoothstep(v, 0.93, 0.995) * 0.24 : 0;
+      ar = THREE.MathUtils.lerp(ar, 206, craterTint);
+      ag = THREE.MathUtils.lerp(ag, 196, craterTint);
+      ab = THREE.MathUtils.lerp(ab, 138, craterTint);
 
-      // Slight subtle warmth at bottom blossom end
-      const bottomShade = 0.88 + poleFade * 0.12;
-      albedoData[o]     = Math.round(THREE.MathUtils.clamp(ar * bottomShade, 0, 255));
-      albedoData[o + 1] = Math.round(THREE.MathUtils.clamp(ag * bottomShade, 0, 255));
-      albedoData[o + 2] = Math.round(THREE.MathUtils.clamp(ab * bottomShade, 0, 255));
+      albedoData[o]     = Math.round(THREE.MathUtils.clamp(ar, 0, 255));
+      albedoData[o + 1] = Math.round(THREE.MathUtils.clamp(ag, 0, 255));
+      albedoData[o + 2] = Math.round(THREE.MathUtils.clamp(ab, 0, 255));
       albedoData[o + 3] = 255;
     }
   }
@@ -295,7 +274,7 @@ function createMandarinPBRMaps() {
 }
 
 /**
- * Generates high-resolution 256x512 botanical citrus leaf chlorophyll albedo + pinnate vein bump maps.
+ * Generates natural rich-green citrus leaf albedo + subtle delicate vein bump maps.
  */
 function createLeafMaps() {
   if (cachedLeafMaps) return cachedLeafMaps;
@@ -309,26 +288,24 @@ function createLeafMaps() {
   colorCanvas.height = H;
   const cctx = colorCanvas.getContext('2d');
 
-  // Rich natural citrus leaf chlorophyll gradient (base darker -> mid glossy green -> sunlit tip)
+  // Authentic deep-to-vibrant chlorophyll citrus leaf green (no bright painted stripes)
   const bg = cctx.createLinearGradient(0, H, 0, 0);
-  bg.addColorStop(0.0, '#2c680c');
-  bg.addColorStop(0.32, '#3d8612');
-  bg.addColorStop(0.7, '#4f9a16');
-  bg.addColorStop(1.0, '#60aa1c');
+  bg.addColorStop(0.0, '#2d7a0e');
+  bg.addColorStop(0.35, '#3a9114');
+  bg.addColorStop(0.72, '#479e17');
+  bg.addColorStop(1.0, '#4ca619');
   cctx.fillStyle = bg;
   cctx.fillRect(0, 0, W, H);
 
-  // Darker edge tint & soft inter-vein highlights
   const sideGrad = cctx.createLinearGradient(0, 0, W, 0);
-  sideGrad.addColorStop(0.0, 'rgba(20, 52, 6, 0.34)');
-  sideGrad.addColorStop(0.28, 'rgba(130, 198, 46, 0.14)');
-  sideGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.04)');
-  sideGrad.addColorStop(0.72, 'rgba(130, 198, 46, 0.14)');
-  sideGrad.addColorStop(1.0, 'rgba(20, 52, 6, 0.34)');
+  sideGrad.addColorStop(0.0, 'rgba(18, 52, 6, 0.28)');
+  sideGrad.addColorStop(0.32, 'rgba(104, 178, 36, 0.10)');
+  sideGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.02)');
+  sideGrad.addColorStop(0.68, 'rgba(104, 178, 36, 0.10)');
+  sideGrad.addColorStop(1.0, 'rgba(18, 52, 6, 0.28)');
   cctx.fillStyle = sideGrad;
   cctx.fillRect(0, 0, W, H);
 
-  // Bump map
   const bumpCanvas = document.createElement('canvas');
   bumpCanvas.width = W;
   bumpCanvas.height = H;
@@ -336,14 +313,12 @@ function createLeafMaps() {
   bctx.fillStyle = '#808080';
   bctx.fillRect(0, 0, W, H);
 
-  // Subtle organic mottling
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 320; i++) {
     const x = rng() * W;
     const y = rng() * H;
-    const r = 6 + rng() * 18;
-    const bright = rng() > 0.45;
+    const r = 8 + rng() * 18;
     const cg = cctx.createRadialGradient(x, y, 0, x, y, r);
-    cg.addColorStop(0, bright ? 'rgba(136, 204, 52, 0.11)' : 'rgba(22, 62, 8, 0.12)');
+    cg.addColorStop(0, rng() > 0.45 ? 'rgba(110, 184, 38, 0.08)' : 'rgba(22, 62, 8, 0.09)');
     cg.addColorStop(1, 'rgba(0,0,0,0)');
     cctx.fillStyle = cg;
     cctx.beginPath();
@@ -351,69 +326,47 @@ function createLeafMaps() {
     cctx.fill();
   }
 
-  // 9 pairs of arching pinnate lateral veins
-  for (let i = 1; i <= 9; i++) {
-    const t = i / 10;
-    const yStart = H - (0.1 + t * 0.80) * H;
-    const yMid = yStart - 16 - (1 - t) * 14;
-    const yEnd = yStart - 46 - (1 - t) * 20;
-    const veinAlpha = 0.65 - t * 0.2;
+  // Faint, delicate lateral pinnate veins
+  for (let i = 1; i <= 8; i++) {
+    const t = i / 9;
+    const yStart = H - (0.1 + t * 0.78) * H;
+    const yMid = yStart - 16 - (1 - t) * 12;
+    const yEnd = yStart - 44 - (1 - t) * 16;
 
     for (const dir of [-1, 1]) {
-      const cpX = W / 2 + dir * (W * 0.26);
-      const endX = W / 2 + dir * (W * (0.47 - Math.abs(t - 0.42) * 0.16));
+      const cpX = W / 2 + dir * (W * 0.24);
+      const endX = W / 2 + dir * (W * (0.45 - Math.abs(t - 0.42) * 0.14));
 
-      // Color vein
-      cctx.strokeStyle = `rgba(182, 224, 78, ${veinAlpha.toFixed(2)})`;
-      cctx.lineWidth = Math.max(1.4, 3.3 - t * 1.4);
+      cctx.strokeStyle = 'rgba(143, 209, 54, 0.30)';
+      cctx.lineWidth = Math.max(0.9, 2.0 - t * 0.8);
       cctx.beginPath();
       cctx.moveTo(W / 2, yStart);
       cctx.quadraticCurveTo(cpX, yMid, endX, yEnd);
       cctx.stroke();
 
-      // Secondary fine reticulated branches
-      cctx.strokeStyle = `rgba(168, 212, 68, ${(veinAlpha * 0.45).toFixed(2)})`;
-      cctx.lineWidth = 1.0;
-      cctx.beginPath();
-      cctx.moveTo(W / 2 + dir * (W * 0.18), (yStart + yMid) * 0.5);
-      cctx.lineTo(W / 2 + dir * (W * 0.34), yEnd - 10);
-      cctx.stroke();
-
-      // Recessed upper-surface vein crease + slight pillow highlight
-      bctx.strokeStyle = 'rgba(58,58,58,0.65)';
-      bctx.lineWidth = Math.max(2, 4.5 - t * 1.6);
+      bctx.strokeStyle = 'rgba(66,66,66,0.48)';
+      bctx.lineWidth = 2.6;
       bctx.beginPath();
       bctx.moveTo(W / 2, yStart);
       bctx.quadraticCurveTo(cpX, yMid, endX, yEnd);
       bctx.stroke();
-
-      bctx.strokeStyle = 'rgba(180,180,180,0.42)';
-      bctx.lineWidth = 5;
-      bctx.beginPath();
-      bctx.moveTo(W / 2, yStart + 5);
-      bctx.quadraticCurveTo(cpX, yMid + 5, endX, yEnd + 5);
-      bctx.stroke();
     }
   }
 
-  // Prominent yellow-green central midrib
-  const midGrad = cctx.createLinearGradient(0, H, 0, 0);
-  midGrad.addColorStop(0.0, '#d0ea6e');
-  midGrad.addColorStop(0.6, '#bce452');
-  midGrad.addColorStop(1.0, '#8ec22a');
-  cctx.strokeStyle = midGrad;
+  // Thin, subtle midrib
+  cctx.strokeStyle = '#8fd136';
   cctx.lineCap = 'round';
   for (let s = 0; s < 16; s++) {
     const y0 = H - (s / 16) * H;
     const y1 = H - ((s + 1) / 16) * H;
-    cctx.lineWidth = Math.max(1.5, 9.2 * (1 - s / 17.5));
+    cctx.lineWidth = Math.max(1.0, 5.2 * (1 - s / 17.5));
     cctx.beginPath();
     cctx.moveTo(W / 2, y0);
     cctx.lineTo(W / 2, y1);
     cctx.stroke();
 
-    bctx.strokeStyle = '#d4d4d4';
-    bctx.lineWidth = Math.max(2.0, 10.5 * (1 - s / 17.5));
+    bctx.strokeStyle = '#c8c8c8';
+    bctx.lineWidth = Math.max(1.4, 6.2 * (1 - s / 17.5));
     bctx.beginPath();
     bctx.moveTo(W / 2, y0);
     bctx.lineTo(W / 2, y1);
@@ -432,96 +385,86 @@ function createLeafMaps() {
 }
 
 /**
- * Builds the large sweeping botanical citrus leaf (48x24 parametric BufferGeometry)
- * with winged petiole, crenate margin, V-fold midrib, inter-vein pillowing, and
- * guaranteed clearance outside the mandarin body across all 5 variety scales.
+ * Builds the sleek lanceolate citrus leaf starting from the upper tip node of the
+ * curved twig and arching closely over the upper-right shoulder of the mandarin
+ * down toward the cleft between fruits (matching images.jpg).
  */
 function createBotanicalLeafMesh(leafMaps) {
   const segLen = 48;
   const segWid = 24;
-  const vertCount = (segLen + 1) * (segWid + 1);
-  const positions = new Float32Array(vertCount * 3);
-  const uvs = new Float32Array(vertCount * 2);
+  const positions = new Float32Array((segLen + 1) * (segWid + 1) * 3);
+  const uvs = new Float32Array((segLen + 1) * (segWid + 1) * 2);
   const indices = [];
 
-  // Spine arching up-right from the lower stem and draping gracefully past the right shoulder
+  // Tip node at (-0.15, 0.43, 0.02), gracefully hugging upper-right shoulder into cleft
   const spine = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.03, 0.16, 0.01),
-    new THREE.Vector3(0.56, 0.30, 0.08),
-    new THREE.Vector3(1.24, 0.06, 0.14),
-    new THREE.Vector3(1.66, -0.58, 0.16),
-    new THREE.Vector3(1.88, -1.28, 0.12)
+    new THREE.Vector3(-0.15, 0.43, 0.02),
+    new THREE.Vector3(0.26, 0.34, 0.08),
+    new THREE.Vector3(0.74, 0.12, 0.12),
+    new THREE.Vector3(1.06, -0.12, 0.12),
+    new THREE.Vector3(1.26, -0.36, 0.09)
   ]);
 
-  const upRef = new THREE.Vector3(0, 0, 1);
   const pt = new THREE.Vector3();
   const tan = new THREE.Vector3();
   const side = new THREE.Vector3();
   const norm = new THREE.Vector3();
-
   let vi = 0;
   let ui = 0;
 
   for (let i = 0; i <= segLen; i++) {
-    const v = i / segLen; // 0 = stem attachment, 1 = acuminate leaf tip
+    const v = i / segLen;
     spine.getPoint(v, pt);
     spine.getTangent(v, tan).normalize();
 
-    // Orient the leaf blade normal toward the front-upper camera so the broad
-    // glossy veined surface is clearly visible right next to the fruit contour
-    const faceTarget = new THREE.Vector3(0.24 - v * 0.14, 0.42 - v * 0.22, 0.90).normalize();
+    // Broad sleek blade tilted gently toward front-top camera
+    const faceTarget = new THREE.Vector3(0.20, 0.55, 0.82).normalize();
     side.crossVectors(tan, faceTarget);
     if (side.lengthSq() < 0.0001) side.set(0, 1, 0);
     side.normalize();
     norm.crossVectors(side, tan).normalize();
     if (norm.z < 0) norm.negate();
 
-    // Citrus winged petiole -> broad ovate blade -> pointed acuminate tip
+    // Sleek narrow-lanceolate profile (max halfW ~ 0.23)
     let halfW;
-    if (v < 0.09) {
-      const p = v / 0.09;
-      halfW = 0.045 + Math.sin(p * Math.PI * 0.5) * 0.085;
+    if (v < 0.08) {
+      halfW = 0.024 + (v / 0.08) * 0.068;
     } else {
-      const b = (v - 0.09) / 0.91;
-      // Asymmetric ovate profile (fullest around b = 0.36)
-      const baseCurve = Math.sin(Math.pow(b, 0.72) * Math.PI);
-      const crenate = 1 + 0.022 * Math.sin(b * Math.PI * 22);
-      halfW = (0.12 * (1 - b) + 0.50 * baseCurve) * crenate;
-      if (b > 0.85) {
-        const tipT = (b - 0.85) / 0.15;
-        halfW *= Math.max(0, 1 - tipT * tipT * 0.92);
+      const b = (v - 0.08) / 0.92;
+      const curve = Math.sin(Math.pow(b, 0.78) * Math.PI);
+      halfW = 0.07 * (1 - b) + 0.225 * curve;
+      if (b > 0.88) {
+        const tipT = (b - 0.88) / 0.12;
+        halfW *= Math.max(0, 1 - tipT * tipT * 0.94);
       }
     }
 
     for (let j = 0; j <= segWid; j++) {
-      const u = j / segWid; // 0..1 across width
-      const s = u * 2 - 1; // -1..+1
+      const u = j / segWid;
+      const s = u * 2 - 1;
       const absS = Math.abs(s);
 
-      // Raised V-fold midrib + gentle pillowing between lateral veins
-      const vFold = absS * 0.075 * (1 - v * 0.3);
-      const edgeCurl = -Math.pow(absS, 2.8) * 0.055;
-      const veinPillow = Math.sin(v * Math.PI * 16 - absS * 2.1) * 0.014 * Math.sin(absS * Math.PI);
-      const midribBump = Math.exp(-absS * absS * 60) * 0.012 * (1 - v * 0.5);
-      const offsetN = vFold + edgeCurl + veinPillow + midribBump;
+      const vFold = absS * 0.048 * (1 - v * 0.25);
+      const edgeCurl = -Math.pow(absS, 2.6) * 0.028;
+      const offsetN = vFold + edgeCurl;
 
       let px = pt.x + side.x * s * halfW + norm.x * offsetN;
       let py = pt.y + side.y * s * halfW + norm.y * offsetN;
       let pz = pt.z + side.z * s * halfW + norm.z * offsetN;
 
-      // Analytical ellipsoid clearance so blade never clips into the widest variety body
-      const fy = py + 0.90;
-      const eDist = (px / 1.56) ** 2 + (fy / 1.15) ** 2 + (pz / 1.56) ** 2;
-      if (v > 0.14 && eDist < 1.0) {
-        const push = 1 / Math.sqrt(Math.max(0.2, eDist));
+      // Analytical ellipsoid clearance guard over fruit shoulder (rx=1.28, ry=1.02)
+      const fy = py + 0.92 * 0.83;
+      const eDist = (px / 1.28) ** 2 + (fy / 1.02) ** 2 + (pz / 1.28) ** 2;
+      if (v > 0.12 && eDist < 1.0) {
+        const push = 1 / Math.sqrt(Math.max(0.25, eDist));
         px *= push;
+        py = fy * push - 0.92 * 0.83;
         pz *= push;
       }
 
       positions[vi++] = px;
       positions[vi++] = py;
       positions[vi++] = pz;
-
       uvs[ui++] = u;
       uvs[ui++] = v;
     }
@@ -546,24 +489,224 @@ function createBotanicalLeafMesh(leafMaps) {
   const mat = new THREE.MeshPhysicalMaterial({
     map: leafMaps.colorTex,
     bumpMap: leafMaps.bumpTex,
-    bumpScale: 0.022,
-    roughness: 0.30,
+    bumpScale: 0.015,
+    roughness: 0.34,
     metalness: 0.0,
-    clearcoat: 0.62,
-    clearcoatRoughness: 0.24,
-    sheen: 0.22,
-    sheenColor: new THREE.Color('#c8f066'),
+    clearcoat: 0.48,
+    clearcoatRoughness: 0.28,
+    sheen: 0.18,
+    sheenColor: new THREE.Color('#a4dc48'),
     side: THREE.DoubleSide,
-    envMapIntensity: 0.95
+    envMapIntensity: 0.85
+  });
+
+  return new THREE.Mesh(geo, mat);
+}
+
+/**
+ * Generates geometry-locked 1024x512 PBR maps for the whole peeled 10-segment mandarin:
+ * creamy-white fibrous albedo pith inside the 10 meridional seams, polar hollow core,
+ * and organic lacy fiber web (~26% coverage) over luminous juicy orange segment backs.
+ */
+function createWholePeeledMaps() {
+  if (cachedWholePeeledMaps) return cachedWholePeeledMaps;
+
+  const W = 1024;
+  const H = 512;
+  const count = W * H;
+  const albedoData = new Uint8Array(count * 4);
+  const roughData = new Uint8Array(count * 4);
+  const pithMask = new Float32Array(count);
+  const height = new Float32Array(count);
+
+  const hash2 = (x, y) => {
+    const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+
+  for (let y = 0; y < H; y++) {
+    const v = y / (H - 1);
+    const sinPhi = Math.sin(v * Math.PI);
+    // Polar hollow core pith concentration
+    const coreTop = THREE.MathUtils.smoothstep(v, 0.84, 0.96);
+    const coreBot = THREE.MathUtils.smoothstep(1 - v, 0.86, 0.98);
+    const corePith = Math.max(coreTop, coreBot) * 0.95;
+
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      const u = x / W;
+      const theta = u * Math.PI * 2;
+      // Match exact thetaMod used on 3D SphereGeometry UV vertices!
+      const thetaMod = theta + 0.03 * Math.sin(theta * 2) + 0.02 * Math.cos(theta * 3);
+      const lobeSin = Math.abs(Math.sin(5 * thetaMod));
+
+      // Crisp creamy-white pith filling each of the 10 segment grooves
+      const seamPith = Math.pow(Math.max(0, 1 - lobeSin / 0.23), 1.45) * 0.92;
+
+      // Multi-frequency ridged lacy fiber web (~26% delicate coverage across orange backs)
+      const w1 = Math.sin(theta * 14 + Math.sin(v * 18) * 1.4 + v * 12);
+      const w2 = Math.cos(theta * 23 - Math.cos(v * 27) * 1.2 - v * 19);
+      const w3 = Math.sin(theta * 37 + v * 31 + w1 * 0.9);
+      const ridgeA = Math.pow(Math.max(0, 1 - Math.abs(w1 + w2 * 0.45) * 2.15), 2.8);
+      const ridgeB = Math.pow(Math.max(0, 1 - Math.abs(w2 - w3 * 0.55) * 2.65), 3.4);
+      // Slight longitudinal strand bias near the upper crown
+      const strandBias = THREE.MathUtils.smoothstep(v, 0.52, 0.90) * 0.35 + 0.55;
+      const lace = Math.min(0.88, (ridgeA * 0.62 + ridgeB * 0.52) * strandBias);
+
+      // Subtle vertical juice-vesicle streaks along orange flesh
+      const vesicle =
+        Math.sin(theta * 92 + Math.sin(v * 40) * 0.8) * 0.04 +
+        Math.cos(v * 140 + theta * 28) * 0.03 +
+        (hash2(x * 0.5, y * 0.5) - 0.5) * 0.05;
+
+      const pith = THREE.MathUtils.clamp(Math.max(corePith, seamPith, lace * (0.4 + sinPhi * 0.6)), 0, 1);
+      const idx = row + x;
+      pithMask[idx] = pith;
+      height[idx] = pith * 0.42 + vesicle * 0.45;
+
+      // Vibrant juicy orange flesh (#FA7C0A .. #FFA01E) blending cleanly into #FFF4E2 pith
+      const belly = Math.sin(v * Math.PI);
+      const fleshR = 250 + vesicle * 28;
+      const fleshG = 122 + belly * 34 + vesicle * 55;
+      const fleshB = 10 + belly * 12 + vesicle * 20;
+
+      const ar = THREE.MathUtils.lerp(fleshR, 255, pith);
+      const ag = THREE.MathUtils.lerp(fleshG, 244, pith);
+      const ab = THREE.MathUtils.lerp(fleshB, 226, pith);
+
+      const o = idx * 4;
+      albedoData[o]     = Math.round(THREE.MathUtils.clamp(ar, 0, 255));
+      albedoData[o + 1] = Math.round(THREE.MathUtils.clamp(ag, 0, 255));
+      albedoData[o + 2] = Math.round(THREE.MathUtils.clamp(ab, 0, 255));
+      albedoData[o + 3] = 255;
+
+      // Matte white pith (0.84) vs glossy juicy orange membrane (0.35)
+      const rByte = Math.round(THREE.MathUtils.lerp(0.35, 0.84, pith) * 255);
+      roughData[o] = rByte;
+      roughData[o + 1] = rByte;
+      roughData[o + 2] = rByte;
+      roughData[o + 3] = 255;
+    }
+  }
+
+  const normalData = new Uint8Array(count * 4);
+  const strength = 2.6;
+  for (let y = 0; y < H; y++) {
+    const yp = Math.max(0, y - 1);
+    const yn = Math.min(H - 1, y + 1);
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      const xp = (x - 1 + W) % W;
+      const xn = (x + 1) % W;
+      const dhdx = (height[row + xn] - height[row + xp]) * strength;
+      const dhdy = (height[yn * W + x] - height[yp * W + x]) * strength;
+      let nx = -dhdx;
+      let ny = -dhdy;
+      let nz = 1.0;
+      const inv = 1 / Math.hypot(nx, ny, nz);
+      const o = (row + x) * 4;
+      normalData[o]     = Math.round((nx * inv * 0.5 + 0.5) * 255);
+      normalData[o + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+      normalData[o + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
+      normalData[o + 3] = 255;
+    }
+  }
+
+  const makeTex = (arr, isSRGB) => {
+    const tex = new THREE.DataTexture(arr, W, H, THREE.RGBAFormat);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  };
+
+  cachedWholePeeledMaps = {
+    albedoTex: makeTex(albedoData, true),
+    normalTex: makeTex(normalData, false),
+    roughnessTex: makeTex(roughData, false)
+  };
+  return cachedWholePeeledMaps;
+}
+
+/**
+ * Builds the Hero right-hand whole peeled 10-segment mandarin tilted forward-right,
+ * exposing the rosette of 10 plump lobes, deep grooves, hollow core & lacy white pith.
+ */
+function buildWholePeeledMandarin() {
+  const maps = createWholePeeledMaps();
+  const geo = new THREE.SphereGeometry(1.04, 160, 112);
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    const len = Math.hypot(x, y, z) || 1;
+    const nx = x / len;
+    const ny = y / len;
+    const nz = z / len;
+
+    // Derive theta directly from UV so 3D grooves match pith texture seams 1:1
+    const u = uv.getX(i);
+    const theta = u * Math.PI * 2;
+    const thetaMod = theta + 0.03 * Math.sin(theta * 2) + 0.02 * Math.cos(theta * 3);
+    const lobe = Math.pow(Math.abs(Math.sin(5 * thetaMod)), 0.42);
+    const sinPhi = Math.sqrt(Math.max(0, 1 - ny * ny));
+    const radial = THREE.MathUtils.lerp(1.0, 0.87 + 0.14 * lobe, Math.pow(sinPhi, 0.45));
+
+    x *= radial;
+    z *= radial;
+    y *= 0.82;
+
+    // Flattened bottom resting base + deep central hollow core pits
+    const rHoriz = Math.hypot(nx, nz);
+    if (ny < -0.58) {
+      const t = (-ny - 0.58) / 0.42;
+      y += t * t * 0.10;
+    }
+    if (ny > 0.25) {
+      y -= Math.exp(-rHoriz * rHoriz * 13) * 0.28;
+    }
+    if (ny < -0.25) {
+      y += Math.exp(-rHoriz * rHoriz * 13) * 0.18;
+    }
+
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+
+  const mat = new THREE.MeshPhysicalMaterial({
+    map: maps.albedoTex,
+    normalMap: maps.normalTex,
+    normalScale: new THREE.Vector2(1.05, 1.05),
+    roughnessMap: maps.roughnessTex,
+    roughness: 0.90,
+    metalness: 0.0,
+    clearcoat: 0.26,
+    clearcoatRoughness: 0.34,
+    sheen: 0.32,
+    sheenColor: new THREE.Color('#ffd39a'),
+    emissive: new THREE.Color('#c85404'),
+    emissiveIntensity: 0.08,
+    envMapIntensity: 0.85
   });
 
   const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(1.20, -0.14, 0.14);
+  mesh.rotation.set(0.46, 0.16, -0.26);
   return mesh;
 }
 
 /**
- * Generates procedural 512x512 PBR maps for peeled mandarin segments (gajos):
- * radiating translucent-looking golden-orange juice vesicles + branching creamy-white pith fibers.
+ * Generates saturated amber-orange PBR maps for the 2 foreground D-wedge gajos:
+ * rich juicy pulp (#F56E04..#FFA21A), subtle radiating vesicles, and a thin delicate
+ * creamy-white pith rim strictly along the straight inner chord (u ≈ 0.5).
  */
 function createSegmentPBRMaps() {
   if (cachedSegmentMaps) return cachedSegmentMaps;
@@ -581,36 +724,34 @@ function createSegmentPBRMaps() {
   bumpCanvas.height = S;
   const bctx = bumpCanvas.getContext('2d');
 
-  // Rich juicy golden-orange base pulp
+  // Rich saturated tangerine-orange pulp base (never pale yellow)
   const pulpGrad = actx.createLinearGradient(0, 0, S, 0);
-  pulpGrad.addColorStop(0.0, '#ffae2a');
-  pulpGrad.addColorStop(0.25, '#f28714');
-  pulpGrad.addColorStop(0.5, '#ff9c1e');
-  pulpGrad.addColorStop(0.75, '#f07c10');
-  pulpGrad.addColorStop(1.0, '#ffae2a');
+  pulpGrad.addColorStop(0.0, '#ff9814');
+  pulpGrad.addColorStop(0.26, '#f56e04');
+  pulpGrad.addColorStop(0.5, '#ff8e10');
+  pulpGrad.addColorStop(0.74, '#f56e04');
+  pulpGrad.addColorStop(1.0, '#ff9814');
   actx.fillStyle = pulpGrad;
   actx.fillRect(0, 0, S, S);
 
   bctx.fillStyle = '#707070';
   bctx.fillRect(0, 0, S, S);
 
-  // Radiating spindle juice vesicles
-  for (let i = 0; i < 620; i++) {
+  // Subtle radiating spindle juice sacs
+  for (let i = 0; i < 640; i++) {
     const x = rng() * S;
     const y = rng() * S;
-    const len = 18 + rng() * 34;
-    const wid = 3.2 + rng() * 4.2;
-    const angle = (rng() - 0.5) * 0.48 + ((y / S) - 0.5) * 0.55;
+    const len = 18 + rng() * 32;
+    const wid = 3.0 + rng() * 3.8;
+    const angle = (rng() - 0.5) * 0.44 + ((y / S) - 0.5) * 0.52;
 
     actx.save();
     actx.translate(x, y);
     actx.rotate(angle);
     const vGrad = actx.createLinearGradient(-len / 2, 0, len / 2, 0);
-    const bright = rng() > 0.35;
-    vGrad.addColorStop(0.0, 'rgba(255, 224, 152, 0.28)');
-    vGrad.addColorStop(0.35, bright ? 'rgba(255, 198, 72, 0.62)' : 'rgba(232, 118, 12, 0.55)');
-    vGrad.addColorStop(0.75, 'rgba(255, 156, 30, 0.52)');
-    vGrad.addColorStop(1.0, 'rgba(255, 220, 140, 0.24)');
+    vGrad.addColorStop(0.0, 'rgba(255, 198, 86, 0.24)');
+    vGrad.addColorStop(0.4, rng() > 0.35 ? 'rgba(255, 162, 26, 0.62)' : 'rgba(220, 88, 4, 0.50)');
+    vGrad.addColorStop(1.0, 'rgba(255, 190, 74, 0.20)');
     actx.fillStyle = vGrad;
     actx.beginPath();
     actx.ellipse(0, 0, len / 2, wid / 2, 0, 0, Math.PI * 2);
@@ -620,55 +761,36 @@ function createSegmentPBRMaps() {
     bctx.save();
     bctx.translate(x, y);
     bctx.rotate(angle);
-    bctx.fillStyle = 'rgba(218, 218, 218, 0.38)';
+    bctx.fillStyle = 'rgba(210, 210, 210, 0.35)';
     bctx.beginPath();
     bctx.ellipse(0, 0, len / 2, wid / 2, 0, 0, Math.PI * 2);
     bctx.fill();
     bctx.restore();
   }
 
-  // Creamy-white albedo pith membrane bands along dorsal/ventral seams (u ≈ 0, 0.5, 1.0)
-  const drawPithBand = (cx, width, alpha) => {
-    const g = actx.createLinearGradient(cx - width, 0, cx + width, 0);
-    g.addColorStop(0.0, 'rgba(255, 248, 232, 0)');
-    g.addColorStop(0.5, `rgba(255, 248, 232, ${alpha})`);
-    g.addColorStop(1.0, 'rgba(255, 248, 232, 0)');
-    actx.fillStyle = g;
-    actx.fillRect(cx - width, 0, width * 2, S);
-  };
-  drawPithBand(0, 52, 0.72);
-  drawPithBand(S, 52, 0.72);
-  drawPithBand(S * 0.5, 42, 0.62);
+  // Thin delicate creamy-white pith rim strictly along straight inner chord (u ≈ 0.5)
+  const rimGrad = actx.createLinearGradient(S * 0.5 - 38, 0, S * 0.5 + 38, 0);
+  rimGrad.addColorStop(0.0, 'rgba(255, 242, 218, 0)');
+  rimGrad.addColorStop(0.5, 'rgba(255, 242, 218, 0.88)');
+  rimGrad.addColorStop(1.0, 'rgba(255, 242, 218, 0)');
+  actx.fillStyle = rimGrad;
+  actx.fillRect(S * 0.5 - 38, 0, 76, S);
 
-  // Branching delicate creamy-white pith fibers across the cheeks
+  // Subtle hair-thin pith threads tapering lightly from inner chord onto cheeks
   actx.lineCap = 'round';
-  for (let i = 0; i < 42; i++) {
-    const fromEdge = rng() > 0.5 ? 0 : S * 0.5;
-    const x0 = fromEdge + (rng() - 0.5) * 44;
+  for (let i = 0; i < 24; i++) {
+    const x0 = S * 0.5 + (rng() - 0.5) * 26;
     const y0 = rng() * S;
     const dir = rng() > 0.5 ? 1 : -1;
-    const span = 48 + rng() * 115;
-    const cpX = x0 + dir * span * 0.55;
-    const cpY = y0 + (rng() - 0.5) * 58;
-    const x1 = x0 + dir * span;
-    const y1 = y0 + (rng() - 0.5) * 76;
-
-    actx.strokeStyle = `rgba(255, 250, 238, ${(0.34 + rng() * 0.42).toFixed(2)})`;
-    actx.lineWidth = 1.2 + rng() * 2.4;
+    const span = 28 + rng() * 68;
+    actx.strokeStyle = `rgba(255, 242, 218, ${(0.22 + rng() * 0.28).toFixed(2)})`;
+    actx.lineWidth = 0.8 + rng() * 1.4;
     actx.beginPath();
     actx.moveTo(x0, y0);
-    actx.quadraticCurveTo(cpX, cpY, x1, y1);
+    actx.quadraticCurveTo(x0 + dir * span * 0.5, y0 + (rng() - 0.5) * 32, x0 + dir * span, y0 + (rng() - 0.5) * 44);
     actx.stroke();
-
-    bctx.strokeStyle = 'rgba(240, 240, 240, 0.5)';
-    bctx.lineWidth = 2.0;
-    bctx.beginPath();
-    bctx.moveTo(x0, y0);
-    bctx.quadraticCurveTo(cpX, cpY, x1, y1);
-    bctx.stroke();
   }
 
-  // Convert bumpCanvas to normalTex & roughnessTex (white pith matte vs glossy vesicles)
   const bImg = bctx.getImageData(0, 0, S, S).data;
   const aImg = actx.getImageData(0, 0, S, S).data;
   const normalData = new Uint8Array(S * S * 4);
@@ -685,8 +807,8 @@ function createSegmentPBRMaps() {
       const hD = bImg[(yp * S + x) * 4] / 255;
       const hU = bImg[(yn * S + x) * 4] / 255;
 
-      let nx = (hL - hR) * 2.4;
-      let ny = (hD - hU) * 2.4;
+      let nx = (hL - hR) * 2.0;
+      let ny = (hD - hU) * 2.0;
       let nz = 1.0;
       const inv = 1 / Math.hypot(nx, ny, nz);
       const o = (y * S + x) * 4;
@@ -695,10 +817,8 @@ function createSegmentPBRMaps() {
       normalData[o + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
       normalData[o + 3] = 255;
 
-      // Whiteness detects pith fibers -> higher roughness; orange vesicles -> juicier sheen
       const blue = aImg[o + 2] / 255;
-      const rough = THREE.MathUtils.clamp(0.24 + blue * 0.55, 0.22, 0.80);
-      const rb = Math.round(rough * 255);
+      const rb = Math.round(THREE.MathUtils.clamp(0.28 + blue * 0.54, 0.26, 0.82) * 255);
       roughData[o] = rb;
       roughData[o + 1] = rb;
       roughData[o + 2] = rb;
@@ -732,12 +852,12 @@ function createSegmentPBRMaps() {
 }
 
 /**
- * Builds a closed smooth rounded crescent wedge (mandarin gajo).
+ * Closed 56x36 parametric plump rounded D-wedge mandarin gajo (blunt pillowy ends,
+ * straight inner chord at theta=π / u=0.5, arched outer D-back at theta=0 / u=0).
  */
 function createSegmentGeometry() {
-  const segArc = 48;
-  const segRing = 32;
-  const R_arc = 0.66;
+  const segArc = 56;
+  const segRing = 36;
   const positions = new Float32Array((segArc + 1) * (segRing + 1) * 3);
   const uvs = new Float32Array((segArc + 1) * (segRing + 1) * 2);
   const indices = [];
@@ -746,35 +866,28 @@ function createSegmentGeometry() {
   let ui = 0;
 
   for (let i = 0; i <= segArc; i++) {
-    const v = i / segArc; // 0 -> bottom tip, 1 -> top tip
-    const ang = (v - 0.5) * Math.PI * 0.90;
-    const taper = Math.pow(Math.max(0, Math.sin(v * Math.PI)), 0.72);
+    const v = i / segArc;
+    const phi = v * Math.PI;
+    const cosPhi = Math.cos(phi);
+    const sinPhi = Math.sin(phi);
 
-    // Outer dorsal arc center offset
-    const cx = Math.cos(ang) * R_arc * 0.65 - R_arc * 0.25;
-    const cy = Math.sin(ang) * R_arc * 0.95;
+    // Broadly rounded blunt pillowy ends along X
+    const x = Math.sign(cosPhi) * Math.pow(Math.abs(cosPhi), 0.78) * 0.50;
+    const yHalf = 0.22 * Math.pow(sinPhi, 0.65);
+    const archBow = -0.06 * cosPhi * cosPhi;
+    const zScale = 0.16 * Math.pow(sinPhi, 0.72);
 
     for (let j = 0; j <= segRing; j++) {
       const u = j / segRing;
       const theta = u * Math.PI * 2;
+      const s = Math.cos(theta); // -1 = straight chord bottom, +1 = curved outer arch top
 
-      // Teardrop cross-section: plump rounded outer back (cos > 0), softly rounded inner chord (cos < 0)
-      const c = Math.cos(theta);
-      const s = Math.sin(theta);
-      const wedgeWidth = (c > 0 ? 0.30 : 0.22) * taper;
-      const cheekThickness = (0.145 + c * 0.055) * taper;
+      const y = s * yHalf + (s > 0 ? 0.04 * sinPhi : 0) + archBow;
+      const z = Math.sin(theta) * zScale * (0.48 + 0.52 * ((s + 1) * 0.5));
 
-      // Project locally perpendicular to the crescent arc
-      const rx = Math.cos(ang);
-      const ry = Math.sin(ang);
-
-      const radialOff = c * wedgeWidth;
-      const lateralZ = s * cheekThickness;
-
-      positions[vi++] = cx + rx * radialOff;
-      positions[vi++] = cy + ry * radialOff;
-      positions[vi++] = lateralZ;
-
+      positions[vi++] = x;
+      positions[vi++] = y;
+      positions[vi++] = z;
       uvs[ui++] = u;
       uvs[ui++] = v;
     }
@@ -799,8 +912,9 @@ function createSegmentGeometry() {
 }
 
 /**
- * Builds the 3 plump peeled mandarin gajos arranged in the front-left foreground
- * matching the user's reference photo composition.
+ * Places the 2 plump rounded D-wedge gajos in the Hero foreground matching images.jpg:
+ * - gajoFront resting flat on its straight inner chord in front-center
+ * - gajoLeft resting on its curved outer belly tilted up-right behind/left
  */
 function buildPeeledSegmentsGroup() {
   const maps = createSegmentPBRMaps();
@@ -808,41 +922,32 @@ function buildPeeledSegmentsGroup() {
   const mat = new THREE.MeshPhysicalMaterial({
     map: maps.albedoTex,
     normalMap: maps.normalTex,
-    normalScale: new THREE.Vector2(1.15, 1.15),
+    normalScale: new THREE.Vector2(0.9, 0.9),
     roughnessMap: maps.roughnessTex,
-    roughness: 0.72,
+    roughness: 0.78,
     metalness: 0.0,
-    clearcoat: 0.42,
-    clearcoatRoughness: 0.28,
-    sheen: 0.35,
-    sheenColor: new THREE.Color('#ffd38a'),
-    emissive: new THREE.Color('#c85a08'),
-    emissiveIntensity: 0.14,
-    envMapIntensity: 0.9
+    clearcoat: 0.36,
+    clearcoatRoughness: 0.30,
+    sheen: 0.30,
+    sheenColor: new THREE.Color('#ffbe66'),
+    emissive: new THREE.Color('#c85404'),
+    emissiveIntensity: 0.10,
+    envMapIntensity: 0.88
   });
 
   const group = new THREE.Group();
 
-  // Back-left leaning segment nestled next to the mandarin (outer arc left-front)
-  const gajo1 = new THREE.Mesh(geo, mat);
-  gajo1.position.set(-1.18, -0.44, 0.44);
-  gajo1.rotation.set(0.14, -0.52, -0.44);
-  gajo1.scale.setScalar(1.04);
-  group.add(gajo1);
+  const gajoFront = new THREE.Mesh(geo, mat);
+  gajoFront.position.set(-0.08, -0.78, 1.24);
+  gajoFront.rotation.set(0.08, -0.10, 0.0);
+  gajoFront.scale.setScalar(1.04);
+  group.add(gajoFront);
 
-  // Middle upright segment showing its broad juicy cheek & white pith veins
-  const gajo2 = new THREE.Mesh(geo, mat);
-  gajo2.position.set(-0.74, -0.52, 0.86);
-  gajo2.rotation.set(0.12, 0.28, -2.18);
-  gajo2.scale.setScalar(0.98);
-  group.add(gajo2);
-
-  // Foreground horizontal crescent resting belly-down with tips curving upward like a smile
-  const gajo3 = new THREE.Mesh(geo, mat);
-  gajo3.position.set(-0.46, -0.78, 1.32);
-  gajo3.rotation.set(0.32, 0.18, -Math.PI * 0.5);
-  gajo3.scale.setScalar(1.02);
-  group.add(gajo3);
+  const gajoLeft = new THREE.Mesh(geo, mat);
+  gajoLeft.position.set(-0.78, -0.73, 0.92);
+  gajoLeft.rotation.set(0.24, 0.36, 2.58);
+  gajoLeft.scale.setScalar(1.00);
+  group.add(gajoLeft);
 
   return group;
 }
@@ -858,11 +963,11 @@ function createContactShadowTexture() {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
-  const g = ctx.createRadialGradient(size / 2, size / 2, 10, size / 2, size / 2, size / 2);
-  g.addColorStop(0.0, 'rgba(18, 22, 14, 0.72)');
-  g.addColorStop(0.32, 'rgba(82, 38, 12, 0.34)');
-  g.addColorStop(0.68, 'rgba(18, 30, 18, 0.10)');
-  g.addColorStop(1.0, 'rgba(12, 30, 18, 0)');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 12, size / 2, size / 2, size / 2);
+  g.addColorStop(0.0, 'rgba(16, 22, 14, 0.68)');
+  g.addColorStop(0.36, 'rgba(84, 38, 12, 0.30)');
+  g.addColorStop(0.70, 'rgba(16, 28, 18, 0.08)');
+  g.addColorStop(1.0, 'rgba(12, 28, 18, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
 
@@ -871,17 +976,12 @@ function createContactShadowTexture() {
 }
 
 /**
- * Builds the photorealistic sculpted mandarin rig:
- * - 128x96 sphere with flattened base, deep puckered calyx crater, shoulder ribs & macro pebble
- * - Synchronized PBR maps (albedo, normalMap + clearcoatNormalMap, roughnessMap)
- * - 6-pointed fleshy calyx + tall clipped woody-green stem with diagonal cut pith face
- * - One large sweeping botanical citrus leaf draping outside the right contour
- * - Optional 3 tiny surface condensation dew droplets resting directly on fruit/leaf
+ * Builds the velvety-satin whole unpeeled mandarin with slender curved twig
+ * and sleek shoulder-hugging lanceolate leaf (matching images.jpg).
  */
-function buildMandarinRig(pbrMaps, leafMaps, initialPreset, withSurfaceDew = false) {
+function buildMandarinRig(pbrMaps, leafMaps, initialPreset) {
   const rootGroup = new THREE.Group();
 
-  // High-detail sculpted fruit sphere (128x96)
   const fruitGeo = new THREE.SphereGeometry(FRUIT_RADIUS, 128, 96);
   const pos = fruitGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -898,42 +998,27 @@ function buildMandarinRig(pbrMaps, leafMaps, initialPreset, withSurfaceDew = fal
     const theta = Math.atan2(nz, nx);
     const sinPhi = Math.sin(phi);
 
-    // Subtle 10-segment equatorial lobing
-    const lobe = 0.012 * Math.cos(theta * 10) * Math.pow(sinPhi, 2);
-
-    // Radial top-shoulder wrinkle ribs (ny in [0.58, 0.94])
-    const shoulderMask = Math.exp(-Math.pow((ny - 0.78) / 0.14, 2));
-    const wrinkle = shoulderMask * (0.015 * Math.sin(theta * 13 + 0.5) + 0.010 * Math.cos(theta * 19 - 1.1));
-
-    // Seamless 3D trigonometric macro-pebble vertex displacement (~±0.014)
-    const pebble =
-      0.008 * Math.sin(nx * 19 + ny * 11) * Math.cos(nz * 17) +
-      0.006 * Math.cos(nx * 29 - nz * 23 + ny * 15);
+    // Subtle organic lobing & smooth cushion skin
+    const lobe = 0.008 * Math.cos(theta * 10) * Math.pow(sinPhi, 2);
+    const shoulderMask = Math.exp(-Math.pow((ny - 0.80) / 0.14, 2));
+    const wrinkle = shoulderMask * 0.007 * Math.sin(theta * 13 + 0.5);
+    const pebble = 0.0035 * Math.sin(nx * 17 + ny * 11) * Math.cos(nz * 15);
 
     const radialScale = 1 + lobe + wrinkle + pebble;
     x *= radialScale;
     z *= radialScale;
 
-    // Slightly fuller upper shoulder
-    if (ny > 0.15) {
-      const sBoost = 1 + 0.022 * Math.sin(((ny - 0.15) / 0.85) * Math.PI);
-      x *= sBoost;
-      z *= sBoost;
-    }
-
-    // Cushion base flattening (ny < -0.58)
+    // Gentle cushion flattening at resting bottom & neat top calyx crater
     if (ny < -0.58) {
       const t = (-ny - 0.58) / 0.42;
-      y += t * t * 0.16;
+      y += t * t * 0.13;
     }
-
-    // Deep puckered top calyx crater & subtle bottom blossom dimple
     const rHoriz = Math.hypot(nx, nz);
     if (ny > 0.35) {
-      y -= Math.exp(-rHoriz * rHoriz * 11) * 0.22;
+      y -= Math.exp(-rHoriz * rHoriz * 12) * 0.16;
     }
     if (ny < -0.35) {
-      y += Math.exp(-rHoriz * rHoriz * 18) * 0.085;
+      y += Math.exp(-rHoriz * rHoriz * 18) * 0.07;
     }
 
     pos.setXYZ(i, x, y, z);
@@ -946,134 +1031,103 @@ function buildMandarinRig(pbrMaps, leafMaps, initialPreset, withSurfaceDew = fal
     normalMap: pbrMaps.normalTex,
     normalScale: new THREE.Vector2(initialPreset.normal, initialPreset.normal),
     roughnessMap: pbrMaps.roughnessTex,
-    roughness: 0.88,
+    roughness: 0.95,
     metalness: 0.0,
     clearcoat: initialPreset.clearcoat,
-    clearcoatRoughness: 0.26,
+    clearcoatRoughness: 0.36,
     clearcoatNormalMap: pbrMaps.normalTex,
-    clearcoatNormalScale: new THREE.Vector2(initialPreset.normal * 0.82, initialPreset.normal * 0.82),
-    sheen: 0.28,
-    sheenColor: new THREE.Color('#ffb35c'),
-    envMapIntensity: 0.95
+    clearcoatNormalScale: new THREE.Vector2(initialPreset.normal * 0.72, initialPreset.normal * 0.72),
+    sheen: 0.24,
+    sheenColor: new THREE.Color('#ffbe66'),
+    envMapIntensity: 0.88
   });
 
   const fruitMesh = new THREE.Mesh(fruitGeo, fruitMat);
   fruitMesh.scale.set(initialPreset.scaleXZ, initialPreset.scaleY, initialPreset.scaleXZ);
   rootGroup.add(fruitMesh);
 
-  // Calyx, tall clipped woody-green stem & large sweeping leaf
+  // Calyx, slender twig curving up-left, and shoulder-hugging lanceolate leaf attached near tip node
   const topGroup = new THREE.Group();
-  topGroup.position.set(0, 1.07 * initialPreset.scaleY, 0);
+  topGroup.position.set(0, 0.92 * initialPreset.scaleY, 0);
 
   const calyxMat = new THREE.MeshStandardMaterial({
-    color: '#466f14',
-    roughness: 0.64,
+    color: '#4a8c16',
+    roughness: 0.62,
     metalness: 0.0
   });
 
-  // 6-pointed fleshy green star calyx hugging crater
   for (let i = 0; i < 6; i++) {
-    const angle = (i / 6) * Math.PI * 2 + 0.14;
-    const sepalGeo = new THREE.ConeGeometry(0.082, 0.24, 7);
+    const angle = (i / 6) * Math.PI * 2 + 0.16;
+    const sepalGeo = new THREE.ConeGeometry(0.068, 0.19, 7);
     sepalGeo.scale(1.0, 1.0, 0.36);
     const sepal = new THREE.Mesh(sepalGeo, calyxMat);
-    sepal.position.set(Math.cos(angle) * 0.10, 0.015, Math.sin(angle) * 0.10);
+    sepal.position.set(Math.cos(angle) * 0.085, 0.014, Math.sin(angle) * 0.085);
     sepal.rotation.y = -angle + Math.PI / 2;
     sepal.rotation.x = Math.PI * 0.45;
     topGroup.add(sepal);
   }
 
-  const receptacle = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.118, 0.06, 18), calyxMat);
-  receptacle.position.y = 0.015;
+  const receptacle = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.098, 0.05, 16), calyxMat);
+  receptacle.position.y = 0.012;
   topGroup.add(receptacle);
 
-  // Tall clipped woody-green stem (~0.68 units tall) flaring slightly at base & top node
+  // Slender green twig curving gently up-left
   const stemCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0.0, 0.01, 0.0),
-    new THREE.Vector3(0.018, 0.22, 0.01),
-    new THREE.Vector3(0.048, 0.46, 0.018),
-    new THREE.Vector3(0.072, 0.68, 0.01)
+    new THREE.Vector3(-0.05, 0.18, 0.01),
+    new THREE.Vector3(-0.13, 0.36, 0.02),
+    new THREE.Vector3(-0.18, 0.46, 0.02)
   ]);
-  const stemGeo = new THREE.TubeGeometry(stemCurve, 18, 0.042, 14, false);
-  // Subtle organic taper: slightly flared at base and top clipped node
+  const stemGeo = new THREE.TubeGeometry(stemCurve, 18, 0.028, 12, false);
   const sPos = stemGeo.attributes.position;
   for (let i = 0; i < sPos.count; i++) {
     const vx = sPos.getX(i);
     const vy = sPos.getY(i);
     const vz = sPos.getZ(i);
-    const t = THREE.MathUtils.clamp(vy / 0.68, 0, 1);
+    const t = THREE.MathUtils.clamp(vy / 0.46, 0, 1);
     const ctr = stemCurve.getPoint(t);
-    const flare = t < 0.2 ? 1.24 - t * 1.4 : t > 0.8 ? 0.92 + (t - 0.8) * 1.1 : 0.94;
+    const flare = t > 0.78 ? 1.0 + (t - 0.78) * 1.6 : 1.0;
     sPos.setXYZ(i, ctr.x + (vx - ctr.x) * flare, vy, ctr.z + (vz - ctr.z) * flare);
   }
   stemGeo.computeVertexNormals();
 
-  const stemMat = new THREE.MeshStandardMaterial({
-    color: '#4c7a16',
-    roughness: 0.68,
-    metalness: 0.0
-  });
-  const stemMesh = new THREE.Mesh(stemGeo, stemMat);
+  const stemMesh = new THREE.Mesh(
+    stemGeo,
+    new THREE.MeshStandardMaterial({ color: '#458714', roughness: 0.64, metalness: 0.0 })
+  );
   topGroup.add(stemMesh);
 
-  // Oblique diagonal pruned cut tip showing pale yellow-green pith face
+  // Pale-green cut tip on upper twig end
   const cutTip = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.044, 0.044, 0.014, 16),
-    new THREE.MeshStandardMaterial({ color: '#c4dc74', roughness: 0.75, metalness: 0.0 })
+    new THREE.CylinderGeometry(0.036, 0.036, 0.012, 14),
+    new THREE.MeshStandardMaterial({ color: '#b7d96c', roughness: 0.72, metalness: 0.0 })
   );
-  cutTip.position.set(0.073, 0.685, 0.01);
-  cutTip.rotation.set(0.22, 0.1, -0.52);
+  cutTip.position.set(-0.182, 0.464, 0.02);
+  cutTip.rotation.set(0.18, 0.08, 0.48);
   topGroup.add(cutTip);
 
-  // Large sweeping botanical citrus leaf
+  // Sleek lanceolate leaf hugging the upper-right shoulder
   const leafMesh = createBotanicalLeafMesh(leafMaps);
   topGroup.add(leafMesh);
 
-  // Tiny condensation dew droplets resting directly on the leaf blade & fruit shoulder (Hero)
-  if (withSurfaceDew) {
-    const dewMat = new THREE.MeshPhysicalMaterial({
-      color: '#ffffff',
-      transparent: true,
-      opacity: 0.86,
-      roughness: 0.05,
-      metalness: 0.0,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      envMapIntensity: 1.5
-    });
-    const dewGeo = new THREE.SphereGeometry(1, 18, 18);
-    const dewSpots = [
-      { parent: topGroup, pos: [0.84, 0.25, 0.22], scale: [0.036, 0.022, 0.034] },
-      { parent: topGroup, pos: [1.34, -0.06, 0.25], scale: [0.026, 0.018, 0.026] },
-      { parent: fruitMesh, pos: [0.46, 0.72, 1.02], scale: [0.034, 0.028, 0.020] }
-    ];
-    dewSpots.forEach((d) => {
-      const drop = new THREE.Mesh(dewGeo, dewMat);
-      drop.position.set(d.pos[0], d.pos[1], d.pos[2]);
-      drop.scale.set(d.scale[0], d.scale[1], d.scale[2]);
-      d.parent.add(drop);
-    });
-  }
-
   rootGroup.add(topGroup);
-
   return { rootGroup, fruitMesh, fruitMat, topGroup, leafMesh };
 }
 
 /**
  * Shared studio stage factory with PMREM lighting, smooth pointer drag inertia,
- * responsive ResizeObserver, and off-screen IntersectionObserver pausing.
+ * ResizeObserver responsiveness, and off-screen IntersectionObserver pausing.
  */
 function createCitrusStage(canvasEl, fallbackEl, options) {
   const {
     initialPreset = VARIETY_PRESETS.murcott,
-    withSegments = false,
-    cameraZ = 6.25,
+    isHeroTrio = false,
+    cameraZ = 6.35,
     fov = 35,
-    shadowSize = [4.4, 3.6],
-    shadowPos = [-0.1, -1.24, 0.16],
-    autoSpinSpeed = 0.0028,
-    floatAmp = 0.042
+    shadowSize = [5.2, 3.8],
+    shadowPos = [0.04, -0.99, 0.24],
+    autoSpinSpeed = 0.0022,
+    floatAmp = 0.032
   } = options;
 
   const wrapper = canvasEl?.parentElement;
@@ -1105,24 +1159,23 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
   const initialW = wrapper.clientWidth || 360;
   const initialH = wrapper.clientHeight || 360;
   const camera = new THREE.PerspectiveCamera(fov, initialW / initialH, 0.1, 50);
-  camera.position.set(0, 0.25, cameraZ);
-  camera.lookAt(0, -0.05, 0);
+  camera.position.set(0, 0.28, cameraZ);
+  camera.lookAt(0, -0.06, 0);
   renderer.setSize(initialW, initialH, false);
 
-  // Key / fill / rim lights tuned to complement the studio softbox environment map
-  const hemi = new THREE.HemisphereLight(0xfff9ee, 0x16301f, 0.55);
+  const hemi = new THREE.HemisphereLight(0xfff9ee, 0x16301f, 0.58);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.9);
-  keyLight.position.set(-4.2, 5.4, 4.8);
+  const keyLight = new THREE.DirectionalLight(0xfff3de, 1.85);
+  keyLight.position.set(-4.0, 5.5, 4.8);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xdaf3de, 0.72);
-  fillLight.position.set(5.2, 1.4, 4.2);
+  const fillLight = new THREE.DirectionalLight(0xdaf3de, 0.78);
+  fillLight.position.set(5.2, 1.6, 4.4);
   scene.add(fillLight);
 
-  const rimLight = new THREE.PointLight(0xffa042, 2.2, 16);
-  rimLight.position.set(4.2, 3.2, -3.6);
+  const rimLight = new THREE.PointLight(0xffa44c, 1.9, 16);
+  rimLight.position.set(4.0, 3.0, -3.5);
   scene.add(rimLight);
 
   const pbrMaps = createMandarinPBRMaps();
@@ -1130,23 +1183,22 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
   const turntable = new THREE.Group();
   scene.add(turntable);
 
-  const rig = buildMandarinRig(pbrMaps, leafMaps, initialPreset, withSegments);
-  if (withSegments) {
-    rig.rootGroup.position.set(0.58, 0.10, -0.32);
-    turntable.scale.setScalar(0.76);
-    const segmentsGroup = buildPeeledSegmentsGroup();
-    turntable.add(segmentsGroup);
+  const rig = buildMandarinRig(pbrMaps, leafMaps, initialPreset);
+  if (isHeroTrio) {
+    rig.rootGroup.position.set(-1.06, -0.08, -0.18);
+    turntable.scale.setScalar(0.74);
+    turntable.add(buildWholePeeledMandarin());
+    turntable.add(buildPeeledSegmentsGroup());
   } else {
-    rig.rootGroup.position.set(-0.34, -0.06, 0);
-    turntable.scale.setScalar(0.84);
+    rig.rootGroup.position.set(-0.14, -0.06, 0);
+    turntable.scale.setScalar(0.95);
   }
   turntable.add(rig.rootGroup);
 
-  // Contact shadow
   const shadowMat = new THREE.MeshBasicMaterial({
     map: createContactShadowTexture(),
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.40,
     depthWrite: false
   });
   const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(shadowSize[0], shadowSize[1]), shadowMat);
@@ -1154,7 +1206,6 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
   shadowMesh.position.set(shadowPos[0], shadowPos[1], shadowPos[2]);
   turntable.add(shadowMesh);
 
-  // Morph target state
   const target = {
     color: new THREE.Color(initialPreset.color),
     scaleXZ: initialPreset.scaleXZ,
@@ -1163,13 +1214,12 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
     clearcoat: initialPreset.clearcoat
   };
 
-  // Drag & inertia state
   let isDragging = false;
   let lastX = 0;
   let lastY = 0;
   let velX = 0;
   let velY = 0;
-  let targetTiltX = withSegments ? 0.14 : 0.10;
+  let targetTiltX = isHeroTrio ? 0.12 : 0.10;
   let targetTiltZ = 0;
   let isVisible = true;
   let rafId = null;
@@ -1202,7 +1252,7 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
       if (rect.width > 0 && rect.height > 0) {
         const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
         const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        targetTiltX = (withSegments ? 0.14 : 0.10) + ny * 0.10;
+        targetTiltX = (isHeroTrio ? 0.12 : 0.10) + ny * 0.10;
         targetTiltZ = -nx * 0.04;
       }
     }
@@ -1220,7 +1270,7 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
 
   const onPointerLeave = () => {
     if (!isDragging) {
-      targetTiltX = withSegments ? 0.14 : 0.10;
+      targetTiltX = isHeroTrio ? 0.12 : 0.10;
       targetTiltZ = 0;
     }
   };
@@ -1231,7 +1281,6 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
   canvasEl.addEventListener('pointercancel', onPointerUp);
   wrapper.addEventListener('pointerleave', onPointerLeave);
 
-  // Resize observer
   const handleResize = () => {
     const w = wrapper.clientWidth;
     const h = wrapper.clientHeight;
@@ -1245,7 +1294,6 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
   if (resizeObs) resizeObs.observe(wrapper);
   window.addEventListener('resize', handleResize);
 
-  // Pause animation off-screen
   const visObs =
     typeof IntersectionObserver !== 'undefined'
       ? new IntersectionObserver(
@@ -1262,17 +1310,13 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
       : null;
   if (visObs) visObs.observe(wrapper);
 
-  // Slight front-facing initial yaw so stem, sweeping leaf & segments read clearly
-  turntable.rotation.set(targetTiltX, withSegments ? -0.14 : -0.18, 0);
+  turntable.rotation.set(targetTiltX, isHeroTrio ? -0.06 : -0.14, 0);
 
   const renderFrame = (timeMs) => {
     const t = timeMs * 0.001;
-
-    // Gentle vertical breathing float (subtle so foreground gajos feel grounded)
     const floatY = reducedMotion ? 0 : Math.sin(t * 1.15) * floatAmp;
     turntable.position.y = floatY;
 
-    // Smooth morphing of variety scale, color, normal relief & clearcoat
     const k = 0.085;
     rig.fruitMesh.scale.x = THREE.MathUtils.lerp(rig.fruitMesh.scale.x, target.scaleXZ, k);
     rig.fruitMesh.scale.y = THREE.MathUtils.lerp(rig.fruitMesh.scale.y, target.scaleY, k);
@@ -1282,17 +1326,14 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
 
     const nCurr = THREE.MathUtils.lerp(rig.fruitMat.normalScale.x, target.normal, k);
     rig.fruitMat.normalScale.set(nCurr, nCurr);
-    rig.fruitMat.clearcoatNormalScale.set(nCurr * 0.82, nCurr * 0.82);
+    rig.fruitMat.clearcoatNormalScale.set(nCurr * 0.72, nCurr * 0.72);
 
-    // Keep calyx/stem/leaf seated snugly inside the puckered top crater across morphs
-    rig.topGroup.position.y = 1.07 * rig.fruitMesh.scale.y;
+    rig.topGroup.position.y = 0.92 * rig.fruitMesh.scale.y;
 
-    // Very subtle botanical leaf breeze
     if (!reducedMotion) {
-      rig.leafMesh.rotation.z = Math.sin(t * 1.25) * 0.018;
+      rig.leafMesh.rotation.z = Math.sin(t * 1.2) * 0.014;
     }
 
-    // Rotation inertia & calm showcase yaw
     if (!isDragging) {
       velX *= 0.92;
       velY *= 0.92;
@@ -1334,25 +1375,25 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
 export function initHeroCitrus3D(canvasEl, fallbackEl) {
   return createCitrusStage(canvasEl, fallbackEl, {
     initialPreset: VARIETY_PRESETS.murcott,
-    withSegments: true,
-    cameraZ: 6.75,
+    isHeroTrio: true,
+    cameraZ: 6.35,
     fov: 35,
-    shadowSize: [4.8, 3.8],
-    shadowPos: [0.0, -1.16, 0.14],
-    autoSpinSpeed: 0.0022,
-    floatAmp: 0.032
+    shadowSize: [5.2, 3.8],
+    shadowPos: [0.04, -0.99, 0.24],
+    autoSpinSpeed: 0.0020,
+    floatAmp: 0.028
   });
 }
 
 export function initVarietyCitrus3D(canvasEl, fallbackEl) {
   return createCitrusStage(canvasEl, fallbackEl, {
     initialPreset: VARIETY_PRESETS.criolla,
-    withSegments: false,
-    cameraZ: 5.75,
+    isHeroTrio: false,
+    cameraZ: 5.25,
     fov: 35,
-    shadowSize: [3.8, 3.2],
-    shadowPos: [-0.30, -1.24, 0.0],
+    shadowSize: [3.6, 3.0],
+    shadowPos: [-0.12, -0.98, 0.0],
     autoSpinSpeed: 0.0036,
-    floatAmp: 0.044
+    floatAmp: 0.042
   });
 }
