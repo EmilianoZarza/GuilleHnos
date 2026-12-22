@@ -3,36 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Guille Hnos. — Cítricos de Entre Ríos para el mundo</title>
-  <meta name="description" content="Empresa familiar con más de 20 años de experiencia en producción, empaque, frío, transporte y comercialización de cítricos en Villa del Rosario, Entre Ríos." />
+  <title>Guille Hnos. — Productores, Empacadores y Exportadores de Cítricos | Entre Ríos</title>
+  <meta name="description" content="Empresa familiar con más de 20 años de experiencia en producción, empaque, frío, transporte y comercialización de cítricos en Villa del Rosario, Entre Ríos. Experiencia interactiva 3D." />
   <meta property="og:title" content="Guille Hnos. — Cítricos de Entre Ríos para el mundo" />
-  <meta property="og:description" content="Productores, empacadores y exportadores de cítricos desde Villa del Rosario, Entre Ríos, Argentina." />
+  <meta property="og:description" content="Productores, empacadores y exportadores de cítricos en Villa del Rosario, Entre Ríos, Argentina." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/hero-orchard.jpg" />
 
   <link rel="icon" href="assets/logo.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <!-- ================= HEADER ================= -->
   <header class="site-header" id="site-header">
-    <div class="header-inner">
+    <div class="container header-bar">
       <a href="#inicio" class="brand" aria-label="Guille Hnos. Inicio">
         <span class="brand__mark">
           <img src="assets/logo.png" alt="Logo Guille Hnos." />
         </span>
-        <span class="brand__name">Guille Hnos.</span>
+        <span class="brand__meta">
+          <span class="brand__name">Guille Hnos.</span>
+          <span class="brand__sub" data-i18n="brandSub">Entre Ríos · Argentina</span>
+        </span>
       </a>
 
-      <nav class="nav" aria-label="Navegación principal">
+      <nav class="nav-desktop" aria-label="Navegación principal">
         <a href="#empresa" data-i18n="navCompany">Empresa</a>
         <a href="#produccion" data-i18n="navProduction">Producción</a>
-        <a href="#variedades" data-i18n="navVarieties">Variedades</a>
+        <a href="#variedades" data-i18n="navVarieties">Variedades 3D</a>
         <a href="#comercializacion" data-i18n="navCommercial">Comercialización</a>
         <a href="#transporte" data-i18n="navTransport">Transporte</a>
+        <a href="#contacto" data-i18n="navContact">Contacto</a>
       </nav>
 
       <div class="header-actions">
@@ -40,10 +44,13 @@
           <button type="button" class="lang-btn is-active" data-lang="es" id="lang-es">ES</button>
           <button type="button" class="lang-btn" data-lang="en" id="lang-en">EN</button>
         </div>
-        <a href="#contacto" class="header-cta" data-i18n="navCta">Contacto</a>
-        <button type="button" class="menu-trigger" id="menu-open" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
-          <span></span>
-          <span></span>
+        <a href="#contacto" class="btn btn--primary btn--sm btn--nav" data-i18n="navCta">Consultar</a>
+        <button type="button" class="menu-toggle" id="menu-open" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
         </button>
       </div>
     </div>
@@ -51,324 +58,423 @@
 
   <!-- Mobile Drawer -->
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
-    <div class="mobile-menu__top">
+    <div class="mobile-menu__head">
       <a href="#inicio" class="brand">
         <span class="brand__mark"><img src="assets/logo.png" alt="Logo Guille Hnos." /></span>
-        <span class="brand__name">Guille Hnos.</span>
+        <span class="brand__meta">
+          <span class="brand__name">Guille Hnos.</span>
+          <span class="brand__sub">Villa del Rosario, E.R.</span>
+        </span>
       </a>
       <button type="button" class="mobile-menu__close" id="menu-close" aria-label="Cerrar menú">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
       </button>
     </div>
 
-    <nav class="mobile-menu__nav" aria-label="Menú móvil">
-      <a href="#empresa"><span class="mono">01</span><span data-i18n="navCompany">Empresa</span></a>
-      <a href="#produccion"><span class="mono">02</span><span data-i18n="navProduction">Producción</span></a>
-      <a href="#variedades"><span class="mono">03</span><span data-i18n="navVarieties">Variedades</span></a>
-      <a href="#comercializacion"><span class="mono">04</span><span data-i18n="navCommercial">Comercialización</span></a>
-      <a href="#transporte"><span class="mono">05</span><span data-i18n="navTransport">Transporte</span></a>
-      <a href="#contacto"><span class="mono">06</span><span data-i18n="navCta">Contacto</span></a>
-    </nav>
+    <ul class="mobile-menu__links">
+      <li><a href="#empresa" data-i18n="navCompany">Empresa</a></li>
+      <li><a href="#produccion" data-i18n="navProduction">Producción</a></li>
+      <li><a href="#variedades" data-i18n="navVarieties">Variedades 3D</a></li>
+      <li><a href="#comercializacion" data-i18n="navCommercial">Comercialización</a></li>
+      <li><a href="#transporte" data-i18n="navTransport">Transporte</a></li>
+      <li><a href="#contacto" data-i18n="navContact">Contacto</a></li>
+    </ul>
 
-    <div class="mobile-menu__bottom">
-      <a href="https://wa.me/5493456491780?text=Hola%20Guille%20Hnos.%2C%20quisiera%20hacer%20una%20consulta%20comercial." target="_blank" rel="noopener noreferrer" class="btn-solid-orange" data-i18n="heroWhatsapp">
-        WhatsApp directo
-      </a>
-      <p class="mono">Villa del Rosario · Entre Ríos · Argentina</p>
-    </div>
+    <a href="https://wa.me/5493456491780?text=Hola%20Guille%20Hnos.%2C%20quisiera%20hacer%20una%20consulta%20comercial." target="_blank" rel="noopener noreferrer" class="btn btn--primary" data-i18n="heroWhatsapp">
+      Escribir por WhatsApp
+    </a>
   </div>
 
   <main>
-    <!-- ================= HERO ================= -->
+    <!-- ================= HERO SPLIT 3D STAGE ================= -->
     <section class="hero" id="inicio">
-      <div class="hero__media" aria-hidden="true">
-        <img src="assets/hero-orchard.jpg" alt="Quintas de cítricos en Villa del Rosario, Entre Ríos al amanecer" id="hero-img" />
-      </div>
-      <div class="hero__shade" aria-hidden="true"></div>
+      <img src="assets/hero-orchard.jpg" alt="Quintas de cítricos en Villa del Rosario, Entre Ríos al amanecer" class="hero__bg" />
+      <div class="hero__scrim" aria-hidden="true"></div>
+      <div class="hero__sun-aura" aria-hidden="true"></div>
 
-      <div class="hero__content container-wide">
-        <div class="hero__grid">
-          <div class="hero__copy">
-            <p class="hero__kicker mono" data-i18n="heroKicker">Villa del Rosario · Entre Ríos · 30.8°S</p>
-            <h1 class="hero__title" data-i18n="heroTitle">Cítricos de origen<br /><em>para el mundo</em></h1>
-          </div>
-
-          <div class="hero__aside">
-            <p class="hero__desc" data-i18n="heroDesc">
-              Más de veinte años de trayectoria familiar produciendo, empacando y exportando cítricos frescos desde el litoral argentino.
-            </p>
-            <div class="hero__actions">
-              <a href="#variedades" class="btn-solid-orange" data-i18n="heroCtaPrimary">
-                Explorar variedades
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
-              </a>
-              <a href="#contacto" class="btn-text-light" data-i18n="heroCtaSecondary">Consulta comercial</a>
-            </div>
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="hero__eyebrow" data-i18n="heroEyebrow">Productores · Empacadores · Exportadores</p>
+          <h1 class="hero__title" data-i18n="heroTitle">Cítricos de Entre Ríos <em>para el mundo</em></h1>
+          <p class="hero__subtitle" data-i18n="heroSubtitle">
+            Empresa familiar con más de veinte años de trayectoria en producción, empaque, cámaras de frío, transporte y exportación de cítricos frescos desde el litoral argentino.
+          </p>
+          <div class="hero__ctas">
+            <a href="#contacto" class="btn btn--primary" data-i18n="heroCtaPrimary">
+              Contacto comercial
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#variedades" class="btn btn--glass" data-i18n="heroCtaSecondary">Explorar variedades en 3D</a>
           </div>
         </div>
 
-        <div class="hero__meta">
-          <div class="hero__meta-item">
-            <span class="mono">+20 AÑOS</span>
-            <span data-i18n="meta1">Trayectoria familiar</span>
+        <div class="hero-3d-stage">
+          <div class="hero-3d-aura" aria-hidden="true"></div>
+
+          <div class="hero-3d-canvas-wrap" id="hero-3d-wrap">
+            <canvas id="hero-citrus-canvas" aria-label="Mandarina interactiva en 3D de Guille Hnos."></canvas>
+            <img src="assets/fresh-mandarins.jpg" alt="Mandarinas frescas de Guille Hnos." class="citrus-fallback" id="hero-citrus-fallback" hidden />
           </div>
-          <div class="hero__meta-item">
-            <span class="mono">CICLO PROPIO</span>
-            <span data-i18n="meta2">Quinta, empaque y frío</span>
+
+          <div class="float-chip float-chip--top" aria-hidden="true">
+            <span class="float-chip__dot"></span>
+            <div>
+              <strong data-i18n="chipTopTitle">Villa del Rosario</strong>
+              <span data-i18n="chipTopSub">Entre Ríos, Argentina</span>
+            </div>
           </div>
-          <div class="hero__meta-item">
-            <span class="mono">MERCADO CENTRAL</span>
-            <span data-i18n="meta3">Puesto propio en Buenos Aires</span>
+
+          <div class="float-chip float-chip--bottom" aria-hidden="true">
+            <div class="float-chip__num">+20</div>
+            <div>
+              <strong data-i18n="chipBotTitle">Años de trayectoria</strong>
+              <span data-i18n="chipBotSub">Quinta · Empaque · Frío</span>
+            </div>
           </div>
-          <div class="hero__meta-item">
-            <span class="mono">EXPORTACIÓN</span>
-            <span data-i18n="meta4">Despacho a puertos del país</span>
+
+          <p class="drag-hint" id="hero-drag-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+            <span data-i18n="heroDragHint">3D interactivo · Arrastrá para girar</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ELEVATED 3D PILLARS ================= -->
+    <section class="pillars-3d" aria-label="Pilares de Guille Hnos.">
+      <div class="container">
+        <div class="pillars-grid">
+          <article class="pillar-card tilt-card reveal" data-tilt>
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <div class="pillar-card__icon tilt-pop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h2 class="pillar-card__val tilt-pop" data-i18n="pillar1Val">+20 años</h2>
+            <p class="pillar-card__label" data-i18n="pillar1Label">Empresa familiar con raíces en Villa del Rosario, Entre Ríos.</p>
+          </article>
+
+          <article class="pillar-card tilt-card reveal" data-tilt>
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <div class="pillar-card__icon pillar-card__icon--green tilt-pop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h2 class="pillar-card__val tilt-pop" data-i18n="pillar2Val">Ciclo completo</h2>
+            <p class="pillar-card__label" data-i18n="pillar2Label">Plantaciones propias, empaque, lavado, lustrado y cámaras de frío.</p>
+          </article>
+
+          <article class="pillar-card tilt-card reveal" data-tilt>
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <div class="pillar-card__icon tilt-pop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </div>
+            <h2 class="pillar-card__val tilt-pop" data-i18n="pillar3Val">Mercado Central</h2>
+            <p class="pillar-card__label" data-i18n="pillar3Label">Puesto propio en Buenos Aires atendido por uno de sus socios.</p>
+          </article>
+
+          <article class="pillar-card tilt-card reveal" data-tilt>
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <div class="pillar-card__icon pillar-card__icon--green tilt-pop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </div>
+            <h2 class="pillar-card__val tilt-pop" data-i18n="pillar4Val">Exportación</h2>
+            <p class="pillar-card__label" data-i18n="pillar4Label">Experiencia en venta a exportadores y transporte hacia puertos del país.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LA EMPRESA ================= -->
+    <section class="section" id="empresa">
+      <div class="container">
+        <div class="split">
+          <div class="about-copy reveal">
+            <span class="eyebrow" data-i18n="companyEyebrow">Nuestra historia</span>
+            <h2 class="section-title" data-i18n="companyTitle">Tradición citrícola que crece junto a cada cliente</h2>
+            <p data-i18n="companyP1">
+              Somos una empresa familiar con más de veinte años de experiencia, dedicada a la producción, procesamiento, transporte y comercialización de cítricos.
+            </p>
+            <p data-i18n="companyP2">
+              Emplazada en Villa del Rosario, provincia de Entre Ríos —corazón citrícola de la República Argentina—, trabajamos tanto para el mercado interno como internacional, cuidando cada etapa para que la fruta llegue a destino en óptimas condiciones.
+            </p>
+
+            <div class="highlight-tiles">
+              <div class="highlight-tile tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <strong class="tilt-pop" data-i18n="companyH1Title">Villa del Rosario, Entre Ríos</strong>
+                <span data-i18n="companyH1Desc">Ubicación estratégica en la principal provincia productora de mandarinas del país.</span>
+              </div>
+              <div class="highlight-tile tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <strong class="tilt-pop" data-i18n="companyH2Title">Atención directa</strong>
+                <span data-i18n="companyH2Desc">Acompañamiento cercano en quinta, empaque y puesto del Mercado Central.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="photo-stage reveal">
+            <div class="photo-card-3d tilt-card" data-tilt>
+              <div class="tilt-glare" aria-hidden="true"></div>
+              <img src="assets/fresh-mandarins.jpg" alt="Mandarinas recién cosechadas con hojas en cajón de madera" loading="lazy" />
+              <div class="stage-badge tilt-pop-deep">
+                <span class="stage-badge__eyebrow" data-i18n="companyBadgeTop">Cosecha propia</span>
+                <strong data-i18n="companyBadgeSub">Corazón citrícola de Argentina</strong>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= MARQUEE ================= -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>Común Criolla</span><i class="dot"></i>
-        <span>Murcott</span><i class="dot"></i>
-        <span>Nova</span><i class="dot"></i>
-        <span>Dancy</span><i class="dot"></i>
-        <span>Encore</span><i class="dot"></i>
-        <span>Villa del Rosario</span><i class="dot"></i>
-        <span>Entre Ríos · Argentina</span><i class="dot"></i>
-        <span>Productores · Empacadores · Exportadores</span><i class="dot"></i>
-        <span>Común Criolla</span><i class="dot"></i>
-        <span>Murcott</span><i class="dot"></i>
-        <span>Nova</span><i class="dot"></i>
-        <span>Dancy</span><i class="dot"></i>
-        <span>Encore</span><i class="dot"></i>
-        <span>Villa del Rosario</span><i class="dot"></i>
-        <span>Entre Ríos · Argentina</span><i class="dot"></i>
-        <span>Productores · Empacadores · Exportadores</span><i class="dot"></i>
-      </div>
-    </div>
-
-    <!-- ================= EMPRESA (EDITORIAL ASYMMETRIC) ================= -->
-    <section class="editorial-section" id="empresa">
-      <div class="container-wide">
-        <div class="section-index mono reveal">01 / <span data-i18n="companyIndex">La empresa</span></div>
-
-        <div class="story-layout">
-          <div class="story-headline reveal">
-            <h2 class="display-lg" data-i18n="companyTitle">
-              Una empresa familiar que <em>crece junto a cada cliente</em> desde hace más de dos décadas.
-            </h2>
-          </div>
-
-          <div class="story-body reveal">
-            <p class="body-lg" data-i18n="companyP1">
-              Somos una empresa familiar dedicada a la producción, procesamiento, transporte y comercialización de cítricos. Emplazada en Villa del Rosario, provincia de Entre Ríos —corazón citrícola de Argentina—, abastecemos tanto el mercado interno como operaciones de exportación.
-            </p>
-            <div class="hairline-list">
-              <div class="hairline-row">
-                <span class="mono hairline-row__label" data-i18n="originLabel">Origen</span>
-                <span class="hairline-row__value" data-i18n="originVal">Villa del Rosario, Entre Ríos, República Argentina</span>
-              </div>
-              <div class="hairline-row">
-                <span class="mono hairline-row__label" data-i18n="modelLabel">Modelo</span>
-                <span class="hairline-row__value" data-i18n="modelVal">Producción propia, planta de empaque, frío y transporte</span>
-              </div>
-              <div class="hairline-row">
-                <span class="mono hairline-row__label" data-i18n="presenceLabel">Presencia</span>
-                <span class="hairline-row__value" data-i18n="presenceVal">Puesto propio en Mercado Central de Buenos Aires</span>
+    <!-- ================= PRODUCCIÓN ================= -->
+    <section class="section section--sand" id="produccion">
+      <div class="container">
+        <div class="split split--media-left">
+          <div class="photo-stage reveal">
+            <div class="photo-card-3d tilt-card" data-tilt>
+              <div class="tilt-glare" aria-hidden="true"></div>
+              <img src="assets/packing-plant.jpg" alt="Planta de procesamiento, lavado y selección de cítricos" loading="lazy" />
+              <div class="stage-badge stage-badge--dark tilt-pop-deep">
+                <span class="stage-badge__eyebrow" data-i18n="prodBadgeTop">Planta propia</span>
+                <strong data-i18n="prodBadgeSub">Lavado · Lustrado · Frío</strong>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="story-gallery reveal">
-          <figure class="story-photo story-photo--wide">
-            <img src="assets/fresh-mandarins.jpg" alt="Mandarinas recién cosechadas con hojas verdes en cajón de madera" loading="lazy" />
-            <figcaption class="mono" data-i18n="storyCap1">Cosecha seleccionada · Villa del Rosario</figcaption>
-          </figure>
-          <div class="story-stat">
-            <span class="story-stat__num">20+</span>
-            <p class="story-stat__text" data-i18n="storyStat">Años trabajando el citrus entrerriano con atención directa de sus socios.</p>
+          <div class="reveal">
+            <span class="eyebrow" data-i18n="prodEyebrow">Producción e instalaciones</span>
+            <h2 class="section-title" data-i18n="prodTitle">Control total desde la quinta hasta la cámara de frío</h2>
+            <p class="section-lead" data-i18n="prodLead">
+              Contamos con producción propia: plantaciones y planta de procesamiento especialmente diseñada para preservar la frescura, el color y la calidad de cada fruto.
+            </p>
+
+            <div class="process-grid">
+              <article class="process-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <span class="process-card__num tilt-pop">01</span>
+                <h3 data-i18n="step1Title">Selección del fruto</h3>
+                <p data-i18n="step1Desc">Cosecha cuidadosa en plantaciones propias según punto justo de maduración y calibre.</p>
+              </article>
+
+              <article class="process-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <span class="process-card__num process-card__num--green tilt-pop">02</span>
+                <h3 data-i18n="step2Title">Lavado y lustrado</h3>
+                <p data-i18n="step2Desc">Línea de empaque que higieniza, seca y realza la presentación natural de la fruta.</p>
+              </article>
+
+              <article class="process-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <span class="process-card__num process-card__num--green tilt-pop">03</span>
+                <h3 data-i18n="step3Title">Embalado</h3>
+                <p data-i18n="step3Desc">Acondicionamiento adaptado a los requerimientos del mercado interno y exportación.</p>
+              </article>
+
+              <article class="process-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <span class="process-card__num tilt-pop">04</span>
+                <h3 data-i18n="step4Title">Cámaras de frío</h3>
+                <p data-i18n="step4Desc">Conservación controlada en nuestras propias instalaciones hasta el despacho final.</p>
+              </article>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= PRODUCCIÓN (STICKY NARRATIVE) ================= -->
-    <section class="production-section" id="produccion">
-      <div class="container-wide">
-        <div class="section-index mono reveal">02 / <span data-i18n="prodIndex">Producción y empaque</span></div>
-
-        <div class="sticky-split">
-          <div class="sticky-split__left reveal">
-            <h2 class="display-md" data-i18n="prodTitle">Control integral desde la quinta hasta el <em>frío final</em>.</h2>
-            <p class="body-md" data-i18n="prodLead">
-              Todas las etapas se realizan en nuestras propias instalaciones, especialmente diseñadas para cuidar la frescura, el brillo natural y la vida útil de cada fruto.
-            </p>
-            <div class="sticky-media">
-              <img src="assets/packing-plant.jpg" alt="Línea de lavado y selección en planta de empaque de cítricos" loading="lazy" />
-            </div>
-          </div>
-
-          <div class="steps-rail">
-            <article class="rail-step reveal">
-              <span class="rail-step__num mono">01</span>
-              <h3 data-i18n="step1Title">Selección en quinta</h3>
-              <p data-i18n="step1Desc">Cosecha en plantaciones propias priorizando punto de maduración, firmeza y calibre uniforme para cada mercado.</p>
-            </article>
-            <article class="rail-step reveal">
-              <span class="rail-step__num mono">02</span>
-              <h3 data-i18n="step2Title">Lavado y lustrado</h3>
-              <p data-i18n="step2Desc">Proceso controlado de higienización, secado y lustrado que realza el color natural sin perder frescura.</p>
-            </article>
-            <article class="rail-step reveal">
-              <span class="rail-step__num mono">03</span>
-              <h3 data-i18n="step3Title">Embalado calibrado</h3>
-              <p data-i18n="step3Desc">Acondicionamiento adaptado tanto a requerimientos mayoristas del mercado interno como a estándares de exportación.</p>
-            </article>
-            <article class="rail-step reveal">
-              <span class="rail-step__num mono">04</span>
-              <h3 data-i18n="step4Title">Cámaras de frío</h3>
-              <p data-i18n="step4Desc">Servicio de frío en planta propia para sostener la temperatura óptima y asegurar fruta impecable hasta el despacho.</p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= VARIEDADES (DARK IMMERSIVE GALLERY) ================= -->
-    <section class="varieties-section" id="variedades" data-tone="criolla">
-      <div class="varieties-glow" aria-hidden="true"></div>
-      <div class="container-wide varieties-inner">
-        <div class="varieties-head">
-          <div class="section-index section-index--light mono reveal">03 / <span data-i18n="varIndex">Variedades</span></div>
-          <h2 class="display-md display-md--light reveal" data-i18n="varTitle">Cinco mandarinas que definen la <em>temporada</em>.</h2>
+    <!-- ================= VARIEDADES 3D CONFIGURATOR ================= -->
+    <section class="section" id="variedades">
+      <div class="container">
+        <div class="section-header-center reveal">
+          <span class="eyebrow" data-i18n="varEyebrow">Catálogo interactivo 3D</span>
+          <h2 class="section-title" data-i18n="varTitle">Principales mandarinas de temporada</h2>
+          <p class="section-lead" data-i18n="varLead">
+            Seleccioná cada variedad para ver cómo cambian su forma, calibre, textura de cáscara y brillo en tiempo real.
+          </p>
         </div>
 
-        <div class="varieties-stage">
-          <div class="variety-rail" role="tablist" aria-label="Variedades de mandarinas">
-            <button type="button" class="variety-item is-active" role="tab" aria-selected="true" data-variety="criolla" id="tab-criolla">
-              <span class="mono">01</span>
-              <strong>Común Criolla</strong>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-            <button type="button" class="variety-item" role="tab" aria-selected="false" data-variety="murcott" id="tab-murcott">
-              <span class="mono">02</span>
-              <strong>Murcott</strong>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-            <button type="button" class="variety-item" role="tab" aria-selected="false" data-variety="nova" id="tab-nova">
-              <span class="mono">03</span>
-              <strong>Nova</strong>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-            <button type="button" class="variety-item" role="tab" aria-selected="false" data-variety="dancy" id="tab-dancy">
-              <span class="mono">04</span>
-              <strong>Dancy</strong>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-            <button type="button" class="variety-item" role="tab" aria-selected="false" data-variety="encore" id="tab-encore">
-              <span class="mono">05</span>
-              <strong>Encore</strong>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
+        <div class="variety-3d-showcase reveal" id="variety-showcase" data-tone="criolla">
+          <div class="variety-3d-glow" aria-hidden="true"></div>
+
+          <div class="variety-tabs" role="tablist" aria-label="Variedades de mandarinas">
+            <button type="button" class="variety-tab is-active" role="tab" aria-selected="true" data-variety="criolla" id="tab-criolla">Común Criolla</button>
+            <button type="button" class="variety-tab" role="tab" aria-selected="false" data-variety="murcott" id="tab-murcott">Murcott</button>
+            <button type="button" class="variety-tab" role="tab" aria-selected="false" data-variety="nova" id="tab-nova">Nova</button>
+            <button type="button" class="variety-tab" role="tab" aria-selected="false" data-variety="dancy" id="tab-dancy">Dancy</button>
+            <button type="button" class="variety-tab" role="tab" aria-selected="false" data-variety="encore" id="tab-encore">Encore</button>
           </div>
 
-          <div class="variety-detail" id="variety-panel" role="tabpanel">
-            <span class="mono variety-detail__tag" id="var-tag">Aroma tradicional</span>
-            <h3 class="variety-detail__name" id="var-name">Común Criolla</h3>
-            <p class="variety-detail__desc" id="var-desc">
-              Clásica del litoral argentino. Se caracteriza por mantener un aroma muy especial impregnado en los aceites esenciales de su cáscara y por ser sumamente fácil de pelar.
-            </p>
+          <div class="variety-stage-grid" id="variety-panel" role="tabpanel">
+            <!-- Left: Info & Attributes -->
+            <div class="variety-info">
+              <span class="variety-info__tag" id="var-tag">Aroma tradicional</span>
+              <h3 class="variety-info__title" id="var-name">Común Criolla</h3>
+              <p class="variety-info__desc" id="var-desc">
+                Clásica del litoral argentino. Se caracteriza por mantener un aroma muy especial impregnado en los aceites esenciales de su cáscara y por ser sumamente fácil de pelar.
+              </p>
 
-            <div class="variety-traits">
-              <div class="trait">
-                <span class="mono" data-i18n="specPeel">Pelado</span>
-                <strong id="var-peel">Muy fácil</strong>
-              </div>
-              <div class="trait">
-                <span class="mono" data-i18n="specSkin">Cáscara</span>
-                <strong id="var-skin">Aromática y despegada</strong>
-              </div>
-              <div class="trait">
-                <span class="mono" data-i18n="specSize">Calibre</span>
-                <strong id="var-size">Mediano</strong>
-              </div>
-              <div class="trait">
-                <span class="mono" data-i18n="specUse">Destino</span>
-                <strong id="var-dest">Consumo fresco y jugos</strong>
-              </div>
+              <dl class="variety-specs">
+                <div class="variety-spec">
+                  <dt data-i18n="specPeel">Pelado</dt>
+                  <dd id="var-peel">Muy fácil</dd>
+                </div>
+                <div class="variety-spec">
+                  <dt data-i18n="specSkin">Cáscara / Aspecto</dt>
+                  <dd id="var-skin">Aromática y despegada</dd>
+                </div>
+                <div class="variety-spec">
+                  <dt data-i18n="specSize">Calibre</dt>
+                  <dd id="var-size">Mediano</dd>
+                </div>
+                <div class="variety-spec">
+                  <dt data-i18n="specUse">Destacado</dt>
+                  <dd id="var-dest">Consumo fresco y jugos</dd>
+                </div>
+              </dl>
             </div>
 
+            <!-- Center: Interactive 3D Variety Mandarin -->
+            <div class="variety-3d-center">
+              <div class="variety-pedestal-glow" aria-hidden="true"></div>
+              <div class="variety-3d-canvas-wrap" id="variety-3d-wrap">
+                <canvas id="variety-citrus-canvas" aria-label="Vista 3D interactiva de la variedad seleccionada"></canvas>
+                <img src="assets/fresh-mandarins.jpg" alt="Variedad de mandarina" class="citrus-fallback" id="variety-citrus-fallback" hidden />
+              </div>
+              <p class="drag-hint drag-hint--compact">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                  <path d="M21 3v5h-5"></path>
+                </svg>
+                <span data-i18n="varDragHint">Girá la variedad en 3D</span>
+              </p>
+            </div>
+
+            <!-- Right: Commercial Meters -->
             <div class="variety-meters">
-              <div class="v-meter">
-                <div class="v-meter__top"><span data-i18n="meterAroma">Aroma / Sabor</span><span class="mono" id="val-aroma">95%</span></div>
-                <div class="v-meter__bar"><span id="bar-aroma" style="width: 95%;"></span></div>
+              <h4 class="variety-meters__title" data-i18n="varProfileTitle">Perfil comercial</h4>
+              <div class="meter">
+                <div class="meter__head">
+                  <span data-i18n="meterAroma">Aroma / Sabor</span>
+                  <span id="val-aroma">95%</span>
+                </div>
+                <div class="meter__track"><div class="meter__fill" id="bar-aroma" style="width: 95%;"></div></div>
               </div>
-              <div class="v-meter">
-                <div class="v-meter__top"><span data-i18n="meterJuice">Nivel de jugo</span><span class="mono" id="val-juice">85%</span></div>
-                <div class="v-meter__bar"><span id="bar-juice" style="width: 85%;"></span></div>
+              <div class="meter">
+                <div class="meter__head">
+                  <span data-i18n="meterJuice">Nivel de jugo</span>
+                  <span id="val-juice">85%</span>
+                </div>
+                <div class="meter__track"><div class="meter__fill" id="bar-juice" style="width: 85%;"></div></div>
               </div>
-              <div class="v-meter">
-                <div class="v-meter__top"><span data-i18n="meterPeel">Facilidad de pelado</span><span class="mono" id="val-peel">98%</span></div>
-                <div class="v-meter__bar"><span id="bar-peel" style="width: 98%;"></span></div>
+              <div class="meter">
+                <div class="meter__head">
+                  <span data-i18n="meterPeel">Facilidad de pelado</span>
+                  <span id="val-peel">98%</span>
+                </div>
+                <div class="meter__track"><div class="meter__fill" id="bar-peel" style="width: 98%;"></div></div>
               </div>
-              <div class="v-meter">
-                <div class="v-meter__top"><span data-i18n="meterTransport">Resistencia al transporte</span><span class="mono" id="val-transport">68%</span></div>
-                <div class="v-meter__bar"><span id="bar-transport" style="width: 68%;"></span></div>
+              <div class="meter">
+                <div class="meter__head">
+                  <span data-i18n="meterTransport">Resistencia al transporte</span>
+                  <span id="val-transport">68%</span>
+                </div>
+                <div class="meter__track"><div class="meter__fill" id="bar-transport" style="width: 68%;"></div></div>
               </div>
             </div>
           </div>
-        </div>
 
-        <p class="varieties-footnote mono" data-i18n="varNote">
-          Referencia basada en Víctor Hugo Zampedri (Guille Hnos.) sobre variedades argentinas · Consultar disponibilidad estacional.
-        </p>
+          <p class="variety-note" data-i18n="varNote">
+            Información basada en la entrevista de Víctor Hugo Zampedri (Guille Hnos.) sobre las mandarinas más reconocidas del mercado argentino. Consultanos disponibilidad de temporada y calibres.
+          </p>
+        </div>
       </div>
     </section>
 
     <!-- ================= COMERCIALIZACIÓN ================= -->
-    <section class="editorial-section" id="comercializacion">
-      <div class="container-wide">
-        <div class="section-index mono reveal">04 / <span data-i18n="commIndex">Comercialización</span></div>
-
-        <div class="comm-layout">
-          <div class="comm-photo reveal">
-            <img src="assets/export-crates.jpg" alt="Pallets de mandarinas listos para mercado interno y exportación" loading="lazy" />
-          </div>
-
-          <div class="comm-copy reveal">
-            <h2 class="display-md" data-i18n="commTitle">Del lote a las mesas locales y a <em>destinos internacionales</em>.</h2>
-            <p class="body-md" data-i18n="commLead">
-              Estructuramos nuestra operación comercial para atender con agilidad tanto a compradores mayoristas de Argentina como a exportadores.
+    <section class="section section--sand" id="comercializacion">
+      <div class="container">
+        <div class="split">
+          <div class="reveal">
+            <span class="eyebrow" data-i18n="commEyebrow">Comercialización</span>
+            <h2 class="section-title" data-i18n="commTitle">Presencia en el mercado interno y apertura internacional</h2>
+            <p class="section-lead" data-i18n="commLead">
+              Abastecemos tanto a clientes locales y distribuidores de todo el país como a operaciones de exportación, asegurando fruta firme, fresca y bien presentada.
             </p>
 
-            <div class="hairline-list">
-              <div class="comm-row">
-                <span class="mono">A</span>
-                <div>
-                  <h3 data-i18n="chan1Title">Mercado Central de Buenos Aires</h3>
-                  <p data-i18n="chan1Desc">Puesto propio de venta atendido directamente por uno de los socios de la firma.</p>
+            <div class="channels-stack">
+              <article class="channel-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <div class="channel-card__icon tilt-pop">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                  </svg>
                 </div>
-              </div>
-              <div class="comm-row">
-                <span class="mono">B</span>
+                <div>
+                  <h3 data-i18n="chan1Title">Puesto propio en el Mercado Central</h3>
+                  <p data-i18n="chan1Desc">Contamos con un puesto de venta en el Mercado Central de Buenos Aires, atendido directamente por uno de nuestros socios.</p>
+                </div>
+              </article>
+
+              <article class="channel-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <div class="channel-card__icon channel-card__icon--orange tilt-pop">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                </div>
                 <div>
                   <h3 data-i18n="chan2Title">Exportación y venta a exportadores</h3>
-                  <p data-i18n="chan2Desc">Experiencia comprobada en operaciones internacionales con fruta que llega a destino en excelentes condiciones.</p>
+                  <p data-i18n="chan2Desc">Experiencia comprobada en operaciones de exportación, garantizando que la producción llegue a destino en muy buenas condiciones.</p>
                 </div>
-              </div>
-              <div class="comm-row">
-                <span class="mono">C</span>
+              </article>
+
+              <article class="channel-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <div class="channel-card__icon tilt-pop">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                  </svg>
+                </div>
                 <div>
-                  <h3 data-i18n="chan3Title">Distribución nacional</h3>
-                  <p data-i18n="chan3Desc">Abastecimiento constante a distribuidores y mercados mayoristas en distintos puntos del país.</p>
+                  <h3 data-i18n="chan3Title">Proveedores en todo el país</h3>
+                  <p data-i18n="chan3Desc">Distribuimos nuestra producción en distintos puntos de Argentina, acompañando el crecimiento de comercios y mercados mayoristas.</p>
                 </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="photo-stage reveal">
+            <div class="photo-card-3d tilt-card" data-tilt>
+              <div class="tilt-glare" aria-hidden="true"></div>
+              <img src="assets/citrus-pallets.jpg" alt="Pallets de cítricos embalados listos para mercado interno y exportación" />
+              <div class="stage-badge tilt-pop-deep">
+                <span class="stage-badge__eyebrow" data-i18n="commBadgeTop">Despacho mayorista</span>
+                <strong data-i18n="commBadgeSub">Mercado interno y exportación</strong>
               </div>
             </div>
           </div>
@@ -376,145 +482,268 @@
       </div>
     </section>
 
-    <!-- ================= TRANSPORTE (FULL-BLEED BANNER) ================= -->
-    <section class="transport-banner" id="transporte">
-      <img src="assets/logistics-truck.jpg" alt="Camión refrigerado transportando cítricos por ruta en Entre Ríos" loading="lazy" class="transport-banner__bg" />
-      <div class="transport-banner__scrim" aria-hidden="true"></div>
-      <div class="container-wide transport-banner__content reveal">
-        <div class="section-index section-index--light mono">05 / <span data-i18n="transIndex">Transporte</span></div>
-        <h2 class="display-lg display-lg--light" data-i18n="transTitle">Logística directa al <em>mercado interno y puertos</em>.</h2>
-        <p class="transport-banner__lead" data-i18n="transLead">
-          Contamos con transporte propio para conectar Villa del Rosario con el Mercado Central, provincias y los distintos puertos exportadores del país.
-        </p>
+    <!-- ================= TRANSPORTE ================= -->
+    <section class="section section--orchard" id="transporte">
+      <div class="container">
+        <div class="split split--media-left">
+          <div class="photo-stage reveal">
+            <div class="photo-card-3d photo-card-3d--dark tilt-card" data-tilt>
+              <div class="tilt-glare" aria-hidden="true"></div>
+              <img src="assets/cold-transport.jpg" alt="Camión refrigerado transportando cítricos por ruta en Entre Ríos" />
+              <div class="stage-badge stage-badge--orange tilt-pop-deep">
+                <span class="stage-badge__eyebrow" data-i18n="transBadgeTop">Cadena de frío</span>
+                <strong data-i18n="transBadgeSub">Rutas nacionales y puertos</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal">
+            <span class="eyebrow eyebrow--light" data-i18n="transEyebrow">Transporte y logística</span>
+            <h2 class="section-title section-title--light" data-i18n="transTitle">Llegamos a tiempo al mercado interno y a los puertos del país</h2>
+            <p class="section-lead section-lead--light" data-i18n="transLead">
+              Contamos con servicio de transporte para el traslado de mercadería hacia destinos nacionales y distintos puertos exportadores de Argentina.
+            </p>
+
+            <ul class="transport-list">
+              <li>
+                <span class="check-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <span data-i18n="transB1">Logística integrada desde Villa del Rosario hacia el Mercado Central y provincias.</span>
+              </li>
+              <li>
+                <span class="check-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <span data-i18n="transB2">Despachos coordinados a terminales portuarias para cargas de exportación.</span>
+              </li>
+              <li>
+                <span class="check-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <span data-i18n="transB3">Continuidad entre cámara de frío y transporte para preservar la vida útil del fruto.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ================= MULTIMEDIA & INSTAGRAM ================= -->
-    <section class="editorial-section editorial-section--tight" id="multimedia">
-      <div class="container-wide">
-        <div class="section-index mono reveal">06 / <span data-i18n="videoIndex">Comunidad y media</span></div>
+    <section class="section" id="multimedia">
+      <div class="container">
+        <div class="section-header-center reveal">
+          <span class="eyebrow" data-i18n="videoEyebrow">Conocenos por dentro</span>
+          <h2 class="section-title" data-i18n="videoTitle">Nuestra planta y el día a día en la quinta</h2>
+          <p class="section-lead" data-i18n="videoLead">
+            Recorré nuestro canal audiovisual y seguinos en Instagram para acompañar cada campaña citrícola desde Villa del Rosario.
+          </p>
+        </div>
 
-        <div class="media-spread reveal">
-          <a href="https://www.youtube.com/channel/UCj4ipPs9YrTWxB9CjY6s-LA" target="_blank" rel="noopener noreferrer" class="reel-card" aria-label="Abrir canal oficial de YouTube de Guille Hnos.">
-            <img src="assets/packing-plant.jpg" alt="Recorrido audiovisual por la planta de Guille Hnos." loading="lazy" />
-            <div class="reel-card__overlay">
-              <span class="reel-card__play" aria-hidden="true">
+        <div class="media-grid reveal">
+          <a
+            href="https://www.youtube.com/channel/UCj4ipPs9YrTWxB9CjY6s-LA"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="video-card-3d tilt-card"
+            data-tilt
+            aria-label="Abrir canal oficial de YouTube de Guille Hnos."
+          >
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <img src="assets/packing-plant.jpg" alt="Vista previa del recorrido por la planta de Guille Hnos." loading="lazy" />
+            <div class="video-card-3d__overlay">
+              <span class="video-play-btn tilt-pop-deep" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg>
               </span>
-              <div>
-                <span class="mono" data-i18n="videoEyebrow">Canal oficial · YouTube</span>
-                <h3 data-i18n="videoCardTitle">Planta y cosecha desde adentro</h3>
-              </div>
+              <span class="video-card-3d__title tilt-pop" data-i18n="videoCardTitle">Recorrido audiovisual · Canal oficial</span>
+              <span class="video-card-3d__sub" data-i18n="videoCardSub">Accedé al canal oficial de YouTube de Guille Hnos. para ver material de planta y cosecha.</span>
             </div>
           </a>
 
-          <div class="ig-panel">
+          <aside class="social-card tilt-card" data-tilt>
+            <div class="tilt-glare" aria-hidden="true"></div>
             <div>
-              <span class="mono ig-panel__label" data-i18n="igEyebrow">Seguinos en Instagram</span>
-              <h3 class="ig-panel__handle">@guille.hnos</h3>
-              <p class="body-md" data-i18n="igDesc">
-                Día a día de cada campaña citrícola, variedades frescas y el trabajo en equipo desde Villa del Rosario.
+              <span class="eyebrow eyebrow--light" data-i18n="igEyebrow">Comunidad en redes</span>
+              <h3 class="social-card__handle tilt-pop">@guille.hnos</h3>
+              <p data-i18n="igDesc">
+                Compartimos la temporada desde adentro: cosecha, empaque, variedades frescas y el trabajo familiar en Villa del Rosario.
               </p>
             </div>
-            <div class="ig-panel__links">
-              <a href="https://www.instagram.com/guille.hnos/" target="_blank" rel="noopener noreferrer" class="btn-solid-dark" id="btn-instagram">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                <span data-i18n="igBtn">Abrir Instagram</span>
+            <div class="social-card__actions tilt-pop">
+              <a href="https://www.instagram.com/guille.hnos/" target="_blank" rel="noopener noreferrer" class="btn btn--primary" id="btn-instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                <span data-i18n="igBtn">Seguir en Instagram</span>
               </a>
-              <a href="https://www.youtube.com/channel/UCj4ipPs9YrTWxB9CjY6s-LA" target="_blank" rel="noopener noreferrer" class="btn-text-dark" id="btn-youtube" data-i18n="ytBtn">
-                Ver YouTube →
+              <a href="https://www.youtube.com/channel/UCj4ipPs9YrTWxB9CjY6s-LA" target="_blank" rel="noopener noreferrer" class="btn btn--glass" id="btn-youtube">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
+                  <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+                </svg>
+                <span data-i18n="ytBtn">Ver canal de YouTube</span>
               </a>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </section>
 
-    <!-- ================= CONTACTO (SPLIT ARCHITECTURAL) ================= -->
-    <section class="contact-split" id="contacto">
-      <div class="contact-split__left">
-        <div class="contact-split__inner reveal">
-          <div class="section-index section-index--light mono">07 / <span data-i18n="contactIndex">Contacto</span></div>
-          <h2 class="display-md display-md--light" data-i18n="contactTitle">Conversemos sobre su <em>próximo pedido</em>.</h2>
+    <!-- ================= CONTACTO ================= -->
+    <section class="section section--sand" id="contacto">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="reveal">
+            <span class="eyebrow" data-i18n="contactEyebrow">Contacto</span>
+            <h2 class="section-title" data-i18n="contactTitle">Hablemos sobre tu próximo pedido</h2>
+            <p class="section-lead" data-i18n="contactLead">
+              Atendemos consultas para mercado interno, distribuidores, puestos mayoristas y operaciones de exportación.
+            </p>
 
-          <div class="contact-rows">
-            <div class="contact-row">
-              <span class="mono" data-i18n="contactPhoneLabel">Teléfonos</span>
-              <div>
-                <a href="tel:+5493456491780">(+54) 9 3456 491780</a>
-                <span class="contact-row__alt"><a href="tel:+543456430464">03456 430464</a> · <a href="tel:+543456430456">03456 430456</a></span>
+            <div class="contact-stack">
+              <div class="contact-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <div class="contact-card__icon tilt-pop">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <span class="contact-card__label" data-i18n="contactPhoneLabel">Teléfonos</span>
+                  <div class="contact-card__val">
+                    <a href="tel:+5493456491780">(+54) 9 3456 491780</a><br />
+                    <a href="tel:+543456430464">03456 430464</a> · <a href="tel:+543456430456">03456 430456</a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="contact-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <div class="contact-card__icon tilt-pop">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                </div>
+                <div>
+                  <span class="contact-card__label" data-i18n="contactEmailLabel">Correo electrónico</span>
+                  <div class="contact-card__val">
+                    <a href="mailto:guille_hnos@yahoo.com.ar">guille_hnos@yahoo.com.ar</a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="contact-card tilt-card" data-tilt>
+                <div class="tilt-glare" aria-hidden="true"></div>
+                <div class="contact-card__icon tilt-pop">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <span class="contact-card__label" data-i18n="contactLocLabel">Ubicación</span>
+                  <div class="contact-card__val" data-i18n="contactLocVal">
+                    Villa del Rosario, Entre Ríos, Argentina<br />
+                    Puesto en Mercado Central de Buenos Aires
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="contact-row">
-              <span class="mono" data-i18n="contactEmailLabel">Correo</span>
-              <a href="mailto:guille_hnos@yahoo.com.ar">guille_hnos@yahoo.com.ar</a>
-            </div>
-            <div class="contact-row">
-              <span class="mono" data-i18n="contactLocLabel">Base</span>
-              <span data-i18n="contactLocVal">Villa del Rosario, Entre Ríos, Argentina · Puesto Mercado Central BA</span>
-            </div>
+          </div>
+
+          <div class="form-card reveal">
+            <h3 data-i18n="formTitle">Enviar una consulta</h3>
+            <p class="form-card__sub" data-i18n="formSub">Completá el formulario y te responderemos a la brevedad.</p>
+
+            <form id="contact-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="input-name" data-i18n="formName">Nombre y empresa</label>
+                  <input type="text" id="input-name" name="name" class="form-control" required placeholder="Ej: Juan Pérez — Empresa" />
+                </div>
+                <div class="form-group">
+                  <label for="input-email" data-i18n="formEmail">Correo electrónico</label>
+                  <input type="email" id="input-email" name="email" class="form-control" required placeholder="nombre@empresa.com" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="input-topic" data-i18n="formTopic">Tipo de consulta</label>
+                <select id="input-topic" name="topic" class="form-control">
+                  <option value="Mercado interno" data-i18n="optDomestic">Mercado interno / Mayorista</option>
+                  <option value="Exportación" data-i18n="optExport">Exportación / Compra a exportador</option>
+                  <option value="Mercado Central" data-i18n="optCentral">Puesto Mercado Central</option>
+                  <option value="Transporte" data-i18n="optTransport">Transporte y logística</option>
+                  <option value="Otra consulta" data-i18n="optOther">Otra consulta</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="input-message" data-i18n="formMessage">Mensaje</label>
+                <textarea id="input-message" name="message" class="form-control" required placeholder="Contanos qué variedades, volumen o destino necesitás..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn--primary btn--full" id="btn-submit" data-i18n="formSubmit">
+                Preparar consulta por correo
+              </button>
+
+              <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+              <p class="form-note" data-i18n="formNote">
+                En esta demostración estática el envío abre tu cliente de correo prellenado hacia guille_hnos@yahoo.com.ar.
+              </p>
+            </form>
           </div>
         </div>
-      </div>
-
-      <div class="contact-split__right">
-        <form id="contact-form" class="minimal-form reveal">
-          <h3 data-i18n="formTitle">Consulta comercial</h3>
-
-          <div class="field">
-            <label for="input-name" class="mono" data-i18n="formName">Nombre / Empresa</label>
-            <input type="text" id="input-name" name="name" required placeholder="Ej: Juan Pérez — Empresa" />
-          </div>
-
-          <div class="field">
-            <label for="input-email" class="mono" data-i18n="formEmail">Correo electrónico</label>
-            <input type="email" id="input-email" name="email" required placeholder="nombre@empresa.com" />
-          </div>
-
-          <div class="field">
-            <label for="input-topic" class="mono" data-i18n="formTopic">Área de interés</label>
-            <select id="input-topic" name="topic">
-              <option value="Mercado interno" data-i18n="optDomestic">Mercado interno / Mayorista</option>
-              <option value="Exportación" data-i18n="optExport">Exportación / Compra a exportador</option>
-              <option value="Mercado Central" data-i18n="optCentral">Puesto Mercado Central</option>
-              <option value="Transporte" data-i18n="optTransport">Transporte y logística</option>
-              <option value="Otra consulta" data-i18n="optOther">Otra consulta</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="input-message" class="mono" data-i18n="formMessage">Mensaje</label>
-            <textarea id="input-message" name="message" rows="3" required placeholder="Variedades, volumen estimado o destino..."></textarea>
-          </div>
-
-          <button type="submit" class="btn-solid-orange btn-full" id="btn-submit" data-i18n="formSubmit">
-            Enviar consulta por correo
-          </button>
-
-          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          <p class="form-hint mono" data-i18n="formNote">
-            Demo estática · Abre borrador hacia guille_hnos@yahoo.com.ar
-          </p>
-        </form>
       </div>
     </section>
   </main>
 
   <!-- ================= FOOTER ================= -->
-  <footer class="footer">
-    <div class="container-wide footer-inner">
-      <div class="footer-brand">
-        <span class="brand__mark"><img src="assets/logo.png" alt="Logo Guille Hnos." /></span>
-        <span><strong>Guille Hnos.</strong> · Villa del Rosario, Entre Ríos</span>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#inicio" class="brand">
+            <span class="brand__mark"><img src="assets/logo.png" alt="Logo Guille Hnos." /></span>
+            <span class="brand__meta">
+              <span class="brand__name">Guille Hnos.</span>
+              <span class="brand__sub">Citrus Guille</span>
+            </span>
+          </a>
+          <p data-i18n="footerDesc">
+            Productores, empacadores y exportadores de cítricos con más de veinte años de trayectoria familiar en Villa del Rosario, Entre Ríos, Argentina.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footerNav">Navegación</h4>
+          <ul>
+            <li><a href="#empresa" data-i18n="navCompany">Empresa</a></li>
+            <li><a href="#produccion" data-i18n="navProduction">Producción</a></li>
+            <li><a href="#variedades" data-i18n="navVarieties">Variedades 3D</a></li>
+            <li><a href="#comercializacion" data-i18n="navCommercial">Comercialización</a></li>
+            <li><a href="#transporte" data-i18n="navTransport">Transporte</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footerConnect">Contacto y redes</h4>
+          <ul>
+            <li><a href="tel:+5493456491780">(+54) 9 3456 491780</a></li>
+            <li><a href="mailto:guille_hnos@yahoo.com.ar">guille_hnos@yahoo.com.ar</a></li>
+            <li><a href="https://www.instagram.com/guille.hnos/" target="_blank" rel="noopener noreferrer">Instagram @guille.hnos</a></li>
+            <li><a href="https://www.youtube.com/channel/UCj4ipPs9YrTWxB9CjY6s-LA" target="_blank" rel="noopener noreferrer">YouTube Guille Hnos.</a></li>
+          </ul>
+        </div>
       </div>
 
-      <div class="footer-links">
-        <a href="https://www.instagram.com/guille.hnos/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="https://www.youtube.com/channel/UCj4ipPs9YrTWxB9CjY6s-LA" target="_blank" rel="noopener noreferrer">YouTube</a>
-        <a href="mailto:guille_hnos@yahoo.com.ar">Email</a>
+      <div class="footer-bottom">
+        <span>© 2026 Guille Hnos. — Villa del Rosario, Entre Ríos, Argentina.</span>
+        <span data-i18n="footerCredit">Propuesta interactiva 3D · v3</span>
       </div>
-
-      <span class="mono footer-copy">© 2026 · <span data-i18n="footerCredit">Propuesta de diseño v2</span></span>
     </div>
   </footer>
 
@@ -532,6 +761,6 @@
     </svg>
   </a>
 
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>

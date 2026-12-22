@@ -1,4 +1,4 @@
-# Guille Hnos. — Propuesta de Rediseño Web
+# Guille Hnos. — Propuesta de Rediseño Web (v3 · Experiencia 3D)
 
 Propuesta de nuevo sitio web institucional y comercial para **Guille Hnos. (Citrus Guille)** — productores, empacadores y exportadores de cítricos de Villa del Rosario, Entre Ríos, Argentina.
 
@@ -7,26 +7,19 @@ Propuesta de nuevo sitio web institucional y comercial para **Guille Hnos. (Citr
 Publicado con GitHub Pages en:
 `https://emilianozarza.github.io/GuilleHnos/`
 
-## Mejoras principales respecto a `citrusguille.com.ar`
+## Características principales (v3 — Cálida, Táctil y 3D)
 
-- **Identidad visual actualizada**: paleta construida a partir del logotipo oficial de Guille (naranja cítrico, verde hoja y verde monte profundo), tipografía editorial (`Fraunces` + `Plus Jakarta Sans`) y fotografía de alta calidad.
-- **Corrección de errores técnicos del sitio actual**:
-  - Se reemplazó la plantilla antigua de restaurante (con IDs `#beer` y `#bread` y textos `alt="Bread"`).
-  - Se corrigió el enlace telefónico roto (`tel:883-335-6524`) por los números reales clickeables (`+54 9 3456 491780`, `03456 430464`, `03456 430456`).
-  - Se corrigió el enlace de correo que apuntaba a `#` con clase de Facebook (`icon-facebook`).
-  - Se reemplazaron las fuentes inseguras `http://` por `https://` y se eliminó la doble carga de jQuery 1.10.
-  - Se tradujeron los campos del formulario de contacto y se añadió selector bilingüe **ES / EN** integrado (corrigiendo errores de traducción del sitio `/en/` actual).
-- **Contenido comercial enriquecido**:
-  - Sección interactiva de **5 variedades reales de mandarinas** citadas por Guille Hnos. (`Común Criolla`, `Murcott`, `Nova`, `Dancy`, `Encore`).
-  - Proceso productivo en 4 pasos (selección, lavado/lustrado, embalado y cámaras de frío).
-  - Canales de comercialización (puesto propio en el Mercado Central, exportación y distribución nacional).
-  - Transporte y logística con llegada a puertos.
-  - Video institucional de YouTube embebido y acceso directo a Instagram (`@guille.hnos`) y WhatsApp.
-- **SEO y rendimiento**: HTML5 semántico, un único `<h1>`, meta descripciones, Open Graph y diseño 100% responsivo.
+- **Mandarina interactiva en 3D (Hero)**: construida en tiempo real con **Three.js** (`vendor/three.module.min.js`, servido localmente sin dependencias CDN externas), textura procedural de cáscara cítrica con poros de aceite esencial, acabado *clearcoat*, cáliz, tallo curvo, dos hojas verdes brillantes en 3D, gotas de rocío orbitales, sombra de contacto, giro con inercia al arrastrar y parallax con el cursor.
+- **Configurador 3D de Variedades**: al alternar entre **Común Criolla, Murcott, Nova, Dancy y Encore**, el modelo 3D transforma en vivo su relación de achatamiento, calibre, color, rugosidad y brillo, acompañado por un impulso de giro y perfiles comerciales animados.
+- **Profundidad espacial y tarjetas con inclinación 3D (`[data-tilt]`)**: tarjetas táctiles con perspectiva 3D, reflejo especular que sigue el cursor y elementos flotantes en el eje Z (`translateZ`) en pilares, proceso productivo, canales de comercialización y fotografía.
+- **Bilingüe real ES / EN**: traducción instantánea de toda la interfaz, metadatos y controles 3D.
+- **Optimización y fallback**: imágenes JPEG optimizadas (reducción de ~4.3 MB a ~1.2 MB) y respaldo visual automático si WebGL no está disponible.
+- **Correcciones técnicas respecto a `citrusguille.com.ar`**: teléfonos y correo reales clickeables, botón flotante de WhatsApp, enlace directo a Instagram (`@guille.hnos`) y tarjeta audiovisual hacia el canal oficial de YouTube en lugar del video bloqueado.
 
 ## Tecnologías
 
 - HTML5 semántico
-- CSS3 (Vanilla CSS con variables y Grid/Flexbox)
-- JavaScript moderno sin dependencias externas
-- Listo para GitHub Pages sin paso de compilación
+- Vanilla CSS (variables, Grid/Flexbox, `preserve-3d`)
+- JavaScript (ES Modules)
+- Three.js r169 (empaquetado localmente en `vendor/`)
+- Listo para GitHub Pages (`.nojekyll` incluido)
