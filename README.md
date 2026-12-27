@@ -23,3 +23,7 @@ Publicado con GitHub Pages en:
 - JavaScript (ES Modules)
 - Three.js r169 (empaquetado localmente en `vendor/`)
 - Listo para GitHub Pages (`.nojekyll` incluido)
+
+## Novedades v3.3
+- **Globo 3D de exportación** (`globe3d.js`, Three.js): continentes en puntos generados desde una máscara liviana (`assets/land-mask.png`, ~4 KB), ruta nacional Villa del Rosario → Mercado Central / Puerto BA y rutas de exportación ilustrativas animadas. Se puede girar arrastrando y vuelve solo a la vista inicial.
+- **Movimiento ligado al scroll** en las mandarinas 3D del Hero (giro, elevación y leve alejamiento al bajar). Respeta `prefers-reduced-motion`.

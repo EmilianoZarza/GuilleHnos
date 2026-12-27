@@ -1312,10 +1312,37 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
 
   turntable.rotation.set(targetTiltX, isHeroTrio ? -0.06 : -0.14, 0);
 
+  /* Movimiento ligado al scroll (solo Hero): al bajar, el trío gira, se eleva
+     levemente y se aleja, sumándose a la inercia del arrastre y al giro idle. */
+  const baseScale = turntable.scale.x;
+  const scrollLinked = isHeroTrio && !reducedMotion;
+  let scrollTarget = 0;
+  let scrollCurrent = 0;
+  let scrollApplied = 0;
+  if (scrollLinked) {
+    const readScroll = () => {
+      const vh = window.innerHeight || 1;
+      scrollTarget = THREE.MathUtils.clamp(window.scrollY / vh, 0, 1);
+    };
+    window.addEventListener('scroll', readScroll, { passive: true });
+    readScroll();
+    scrollCurrent = scrollApplied = scrollTarget;
+  }
+
   const renderFrame = (timeMs) => {
     const t = timeMs * 0.001;
     const floatY = reducedMotion ? 0 : Math.sin(t * 1.15) * floatAmp;
     turntable.position.y = floatY;
+
+    if (scrollLinked) {
+      scrollCurrent = THREE.MathUtils.lerp(scrollCurrent, scrollTarget, 0.09);
+      turntable.rotation.y += (scrollCurrent - scrollApplied) * 2.6;
+      scrollApplied = scrollCurrent;
+      const eased = scrollCurrent * scrollCurrent * (3 - 2 * scrollCurrent);
+      turntable.position.y += eased * 0.42;
+      turntable.position.x = eased * 0.18;
+      turntable.scale.setScalar(baseScale * (1 - eased * 0.12));
+    }
 
     const k = 0.085;
     rig.fruitMesh.scale.x = THREE.MathUtils.lerp(rig.fruitMesh.scale.x, target.scaleXZ, k);
@@ -1339,7 +1366,11 @@ function createCitrusStage(canvasEl, fallbackEl, options) {
       velY *= 0.92;
       const idleSpin = reducedMotion ? 0 : autoSpinSpeed;
       turntable.rotation.y += idleSpin + velY;
-      turntable.rotation.x = THREE.MathUtils.lerp(turntable.rotation.x + velX, targetTiltX, 0.055);
+      turntable.rotation.x = THREE.MathUtils.lerp(
+        turntable.rotation.x + velX,
+        targetTiltX + (scrollLinked ? scrollCurrent * 0.22 : 0),
+        0.055
+      );
       turntable.rotation.z = THREE.MathUtils.lerp(turntable.rotation.z, targetTiltZ, 0.055);
     }
 

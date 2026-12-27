@@ -486,15 +486,25 @@
     <section class="section section--orchard" id="transporte">
       <div class="container">
         <div class="split split--media-left">
-          <div class="photo-stage reveal">
-            <div class="photo-card-3d photo-card-3d--dark tilt-card" data-tilt>
-              <div class="tilt-glare" aria-hidden="true"></div>
-              <img src="assets/cold-transport.jpg" alt="Camión refrigerado transportando cítricos por ruta en Entre Ríos" />
-              <div class="stage-badge stage-badge--orange tilt-pop-deep">
-                <span class="stage-badge__eyebrow" data-i18n="transBadgeTop">Cadena de frío</span>
-                <strong data-i18n="transBadgeSub">Rutas nacionales y puertos</strong>
-              </div>
+          <div class="globe-stage reveal">
+            <div class="globe-3d-wrap" id="globe-3d-wrap">
+              <canvas id="globe-canvas" class="globe-canvas" aria-label="Globo 3D interactivo con la ruta desde Villa del Rosario al Mercado Central y rutas de exportación" data-i18n-aria="globeAria"></canvas>
+              <img class="globe-fallback" src="assets/cold-transport.jpg" alt="Camión refrigerado transportando cítricos por ruta en Entre Ríos" />
+              <span class="globe-label globe-label--origin" data-globe-label="vdr"><i aria-hidden="true"></i><span data-i18n="globeVdr">Villa del Rosario</span></span>
+              <span class="globe-label" data-globe-label="ba"><i aria-hidden="true"></i><span data-i18n="globeBa">Mercado Central · Puerto BA</span></span>
+              <span class="globe-label globe-label--dest" data-globe-label="brazil"><span data-i18n="globeBrazil">Brasil</span></span>
+              <span class="globe-label globe-label--dest" data-globe-label="northAmerica"><span data-i18n="globeNA">Norteamérica</span></span>
+              <span class="globe-label globe-label--dest" data-globe-label="europe"><span data-i18n="globeEurope">Europa</span></span>
+              <span class="globe-label globe-label--dest" data-globe-label="middleEast"><span data-i18n="globeME">Medio Oriente</span></span>
+              <span class="globe-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a2 2 0 0 1 4 0v4"/><path d="M11 10V5a2 2 0 0 1 4 0v5"/><path d="M15 10.5V8a2 2 0 0 1 4 0v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L3.3 14a1.8 1.8 0 0 1 3-2L7 13"/></svg>
+                <span data-i18n="globeHint">Arrastrá para girar</span>
+              </span>
             </div>
+            <ul class="globe-legend" aria-label="Referencias del mapa">
+              <li><i class="dot dot--orange" aria-hidden="true"></i><span data-i18n="globeLegend1">Ruta nacional desde la planta</span></li>
+              <li><i class="dot dot--leaf" aria-hidden="true"></i><span data-i18n="globeLegend2">Rutas de exportación (ilustrativas)</span></li>
+            </ul>
           </div>
 
           <div class="reveal">

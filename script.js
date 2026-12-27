@@ -1,4 +1,5 @@
 import { initHeroCitrus3D, initVarietyCitrus3D } from './citrus3d.js';
+import { initExportGlobe3D } from './globe3d.js';
 
 const translations = {
   es: {
@@ -86,6 +87,16 @@ const translations = {
     transB1: 'Logística integrada desde Villa del Rosario hacia el Mercado Central y provincias.',
     transB2: 'Despachos coordinados a terminales portuarias para cargas de exportación.',
     transB3: 'Continuidad entre cámara de frío y transporte para preservar la vida útil del fruto.',
+    globeVdr: 'Villa del Rosario',
+    globeBa: 'Mercado Central · Puerto BA',
+    globeBrazil: 'Brasil',
+    globeNA: 'Norteamérica',
+    globeEurope: 'Europa',
+    globeME: 'Medio Oriente',
+    globeHint: 'Arrastrá para girar',
+    globeLegend1: 'Ruta nacional desde la planta',
+    globeLegend2: 'Rutas de exportación (ilustrativas)',
+    globeAria: 'Globo 3D interactivo con la ruta desde Villa del Rosario al Mercado Central y rutas de exportación',
     videoEyebrow: 'Conocenos por dentro',
     videoTitle: 'Nuestra planta y el día a día en la quinta',
     videoLead: 'Recorré nuestro canal audiovisual y seguinos en Instagram para acompañar cada campaña citrícola desde Villa del Rosario.',
@@ -211,6 +222,16 @@ const translations = {
     transB1: 'Integrated logistics from Villa del Rosario to Buenos Aires Central Market and provinces.',
     transB2: 'Coordinated dispatches to port terminals for export shipments.',
     transB3: 'Continuous cold-chain transition between storage chambers and transport.',
+    globeVdr: 'Villa del Rosario',
+    globeBa: 'Central Market · BA Port',
+    globeBrazil: 'Brazil',
+    globeNA: 'North America',
+    globeEurope: 'Europe',
+    globeME: 'Middle East',
+    globeHint: 'Drag to rotate',
+    globeLegend1: 'Domestic route from our plant',
+    globeLegend2: 'Export routes (illustrative)',
+    globeAria: 'Interactive 3D globe showing the route from Villa del Rosario to the Central Market and export routes',
     videoEyebrow: 'Inside Guille Hnos.',
     videoTitle: 'Our packing plant and daily orchard work',
     videoLead: 'Explore our official channel and follow us on Instagram to track every citrus harvest season from Villa del Rosario.',
@@ -430,6 +451,10 @@ function initApp() {
     document.getElementById('variety-citrus-canvas'),
     document.getElementById('variety-citrus-fallback')
   );
+  initExportGlobe3D(
+    document.getElementById('globe-canvas'),
+    document.getElementById('globe-3d-wrap')
+  );
 
   initTilt3D();
 
@@ -547,6 +572,10 @@ function initApp() {
     const ytCard = document.querySelector('.video-card-3d');
     const waFab = document.getElementById('whatsapp-fab');
     if (ytCard) ytCard.setAttribute('aria-label', dict.ariaYoutube);
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const value = dict[el.dataset.i18nAria];
+      if (value) el.setAttribute('aria-label', value);
+    });
     if (waFab) waFab.setAttribute('aria-label', dict.ariaWhatsapp);
 
     renderVariety(currentVariety, false, false);
